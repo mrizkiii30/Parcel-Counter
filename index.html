@@ -518,6 +518,7 @@
             <div class="flex flex-wrap gap-1.5">
               <button id="btnSaveFirebase" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Save &amp; Connect</button>
               <button id="btnCopyDashLink" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold">Copy Dashboard Link</button>
+              <button id="btnOpenFbManage" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Manage Live Data</button>
               <button id="btnClearFirebase" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Disconnect</button>
             </div>
           </div>
@@ -586,6 +587,47 @@
             <button type="button" data-sample="EC884352567MY" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition mono">EC884352567MY</button>
             <button type="button" data-sample="NVMY882716492" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition mono">NVMY882716492</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Separate Firebase Live Data Control Modal -->
+  <div id="fbManageModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-amber-600"></i>
+          <h3 class="text-sm font-extrabold text-slate-900">Firebase Live Data Control</h3>
+        </div>
+        <button id="btnCloseFbManage" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Manage warehouse label and live parcel records on the viewer dashboard (<span class="font-semibold">dashboard.html</span>). Viewers cannot delete parcel data from their screen.
+        </p>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
+          <label for="inputWarehouseName" class="block text-[11px] font-bold text-amber-950">Warehouse Name (Synced to Dashboard)</label>
+          <div class="flex gap-2">
+            <input id="inputWarehouseName" type="text" maxlength="60" placeholder="e.g. Shah Alam Hub 01" class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button id="btnSaveWarehouse" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Save</button>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <label for="fbManageDate" class="block text-[11px] font-bold text-slate-700">Clear Specific Date on Firebase</label>
+          <div class="flex gap-2">
+            <input id="fbManageDate" type="date" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
+            <button id="btnFbClearDay" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Clear Day</button>
+          </div>
+        </div>
+        <div class="rounded-xl bg-rose-50/80 border border-rose-200 p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold text-rose-900">Reset All Firebase Dates</p>
+            <p class="text-[10px] text-rose-700">Removes all live parcel history in Firebase.</p>
+          </div>
+          <button id="btnFbClearAll" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">Reset All</button>
         </div>
       </div>
     </div>
@@ -762,6 +804,9 @@
     prune24hHistory();
 
     const FIREBASE_CFG_KEY = 'parcel_firebase_config_v1';
+    const WAREHOUSE_KEY = 'parcel_warehouse_name_v1';
+    let warehouseName = '';
+    try { warehouseName = localStorage.getItem(WAREHOUSE_KEY) || ''; } catch (e) {}
     let fbConfig = null;
     let fbApp = null;
     let fbDb = null;
@@ -845,6 +890,9 @@
         fbApp = window.firebase.initializeApp(fbConfig, appName);
         fbDb = fbApp.database();
         setFirebaseStatus('connected', 'Live');
+        if (warehouseName) {
+          fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName).catch(() => {});
+        }
         return true;
       } catch (err) {
         setFirebaseStatus('error', 'Error');
@@ -2027,6 +2075,95 @@
     document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
     document.getElementById('settingsModal').addEventListener('click', (e) => {
       if (e.target.id === 'settingsModal') closeSettingsModal();
+    });
+
+    const fbManageModal = document.getElementById('fbManageModal');
+    const fbManageDateInput = document.getElementById('fbManageDate');
+    if (fbManageDateInput) fbManageDateInput.value = getLocalDateKey();
+
+    function closeFbManageModal() {
+      fbManageModal?.classList.add('hidden');
+    }
+
+    document.getElementById('btnOpenFbManage').addEventListener('click', async () => {
+      if (!fbConfig || !fbConfig.databaseURL) {
+        showToast('Save & Connect Firebase first');
+        return;
+      }
+      if (!fbDb) await initFirebaseSync();
+      if (fbManageDateInput) fbManageDateInput.value = getLocalDateKey();
+      const whInput = document.getElementById('inputWarehouseName');
+      if (whInput) whInput.value = warehouseName;
+      closeSettingsModal();
+      fbManageModal?.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseFbManage').addEventListener('click', closeFbManageModal);
+    document.getElementById('btnSaveWarehouse').addEventListener('click', async () => {
+      const val = (document.getElementById('inputWarehouseName')?.value || '').trim();
+      warehouseName = val;
+      try { localStorage.setItem(WAREHOUSE_KEY, warehouseName); } catch (e) {}
+      if (fbDb) {
+        try {
+          if (warehouseName) {
+            await fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName);
+          } else {
+            await fbDb.ref('parcel_live/_meta/warehouseName').remove();
+          }
+          showToast(warehouseName ? `Warehouse set: ${warehouseName}` : 'Warehouse name cleared');
+        } catch (err) {
+          showToast('Saved locally — Firebase sync failed');
+        }
+      } else {
+        showToast(warehouseName ? `Warehouse saved locally: ${warehouseName}` : 'Warehouse name cleared');
+      }
+    });
+    fbManageModal?.addEventListener('click', (e) => {
+      if (e.target.id === 'fbManageModal') closeFbManageModal();
+    });
+
+    document.getElementById('btnFbClearDay').addEventListener('click', () => {
+      const targetDate = fbManageDateInput?.value || getLocalDateKey();
+      if (!fbDb) {
+        showToast('Firebase is not connected');
+        return;
+      }
+      openConfirmModal(
+        'Clear Firebase Day?',
+        `Delete all live dashboard parcel records for ${targetDate} from Firebase?`,
+        async () => {
+          try {
+            await fbDb.ref(`parcel_live/${targetDate}`).remove();
+            closeFbManageModal();
+            showToast(`Cleared Firebase live data for ${targetDate}`);
+          } catch (err) {
+            showToast('Failed to clear Firebase data');
+          }
+        }
+      );
+    });
+
+    document.getElementById('btnFbClearAll').addEventListener('click', () => {
+      if (!fbDb) {
+        showToast('Firebase is not connected');
+        return;
+      }
+      openConfirmModal(
+        'Reset All Firebase Live Data?',
+        'This will permanently delete ALL dates and live parcel records in Firebase for all viewers.',
+        async () => {
+          try {
+            await fbDb.ref('parcel_live').remove();
+            if (warehouseName) {
+              await fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName);
+            }
+            closeFbManageModal();
+            showToast('All Firebase live dashboard data cleared');
+          } catch (err) {
+            showToast('Failed to reset Firebase data');
+          }
+        }
+      );
     });
 
     document.getElementById('btnToggleFirebase').addEventListener('click', () => {

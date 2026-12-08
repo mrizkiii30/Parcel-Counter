@@ -99,7 +99,13 @@
     <!-- Sub-header Toolbar: Date Controls & Live Context -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Daily Parcel Telemetry</h2>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Daily Parcel Telemetry</h2>
+          <button id="btnWarehouseMenu" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 dark:border-indigo-800/80 transition" title="Set or edit Warehouse Name">
+            <i data-lucide="warehouse" class="w-3.5 h-3.5"></i>
+            <span id="dashWarehouseLabel">Warehouse: Not Set</span>
+          </button>
+        </div>
         <p id="kpiSyncMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Waiting for Firebase real-time stream...</p>
       </div>
 
@@ -230,7 +236,6 @@
           <button id="btnCSV" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">CSV</button>
           <button id="btnExcel" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Excel</button>
           <button id="btnPDF" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">PDF</button>
-          <button id="btnClearDay" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800/70 transition">Clear Day</button>
         </div>
       </div>
 
@@ -254,7 +259,7 @@
     </section>
 
     <footer class="pt-2 pb-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
-      ParcelOps Live • Standalone Real-Time Firebase Dashboard • Designed by RIZKI
+      ParcelOps Live • View-Only Real-Time Firebase Dashboard • Designed by RIZKI
     </footer>
   </main>
 
@@ -296,21 +301,28 @@
     </div>
   </div>
 
-  <!-- Confirmation Modal -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+  <!-- Warehouse Name Modal -->
+  <div id="warehouseModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="warehouse" class="w-4 h-4 text-indigo-500"></i>
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Warehouse Name</h3>
         </div>
-        <div>
-          <h3 id="confirmTitle" class="text-sm font-bold text-slate-900 dark:text-white">Clear Firebase Day?</h3>
-          <p id="confirmDesc" class="text-xs text-slate-600 dark:text-slate-400 mt-1">This removes all live parcel records for the selected date from Firebase.</p>
-        </div>
+        <button id="btnCloseWhModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
-      <div class="flex justify-end gap-2">
-        <button id="btnConfirmCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200">Cancel</button>
-        <button id="btnConfirmYes" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Yes, Clear Day</button>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <label for="inputDashWarehouse" class="block font-bold text-slate-700 dark:text-slate-200">Warehouse / Hub Name</label>
+          <input id="inputDashWarehouse" type="text" maxlength="60" placeholder="e.g. Shah Alam Hub 01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Synced with Firebase and included in Excel &amp; PDF reports.</p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelWh" type="button" class="px-3.5 py-2 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200">Cancel</button>
+          <button id="btnSaveWh" type="button" class="px-4 py-2 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Save</button>
+        </div>
       </div>
     </div>
   </div>
@@ -321,6 +333,16 @@
   <script>
     const FIREBASE_CFG_KEY = 'parcel_firebase_config_v1';
     const THEME_KEY = 'parcel_dash_theme_v1';
+    const WAREHOUSE_KEY = 'parcel_warehouse_name_v1';
+    let warehouseName = '';
+    try { warehouseName = localStorage.getItem(WAREHOUSE_KEY) || ''; } catch (e) {}
+    let metaRef = null;
+    let metaListener = null;
+
+    function updateWarehouseUI() {
+      const lbl = document.getElementById('dashWarehouseLabel');
+      if (lbl) lbl.textContent = warehouseName ? `Warehouse: ${warehouseName}` : 'Warehouse: Not Set';
+    }
     const COURIER_META = [
       { key: 'SPXMY', label: 'Shopee Xpress', color: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300' },
       { key: 'JNT', label: 'J&T Express', color: 'bg-red-500', badge: 'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300' },
@@ -351,6 +373,36 @@
       const root = document.documentElement;
       const isDark = root.classList.toggle('dark');
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      const whModal = document.getElementById('warehouseModal');
+      const whInput = document.getElementById('inputDashWarehouse');
+      function closeWhModal() { whModal?.classList.add('hidden'); }
+
+      document.getElementById('btnWarehouseMenu').addEventListener('click', () => {
+        if (whInput) whInput.value = warehouseName;
+        whModal?.classList.remove('hidden');
+        setTimeout(() => whInput?.focus(), 80);
+      });
+      document.getElementById('btnCloseWhModal').addEventListener('click', closeWhModal);
+      document.getElementById('btnCancelWh').addEventListener('click', closeWhModal);
+      whModal?.addEventListener('click', (e) => { if (e.target.id === 'warehouseModal') closeWhModal(); });
+      document.getElementById('btnSaveWh').addEventListener('click', async () => {
+        warehouseName = (whInput?.value || '').trim();
+        try { localStorage.setItem(WAREHOUSE_KEY, warehouseName); } catch (e) {}
+        updateWarehouseUI();
+        if (fbDb) {
+          try {
+            if (warehouseName) {
+              await fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName);
+            } else {
+              await fbDb.ref('parcel_live/_meta/warehouseName').remove();
+            }
+          } catch (e) {}
+        }
+        closeWhModal();
+        showToast(warehouseName ? `Warehouse set: ${warehouseName}` : 'Warehouse name cleared');
+      });
+
+      updateWarehouseUI();
       updateThemeUI();
     });
 
@@ -577,6 +629,24 @@
       activeListener = null;
     }
 
+    function subscribeWarehouseMeta() {
+      if (metaRef && metaListener) {
+        metaRef.off('value', metaListener);
+      }
+      metaRef = null;
+      metaListener = null;
+      if (!fbDb) return;
+      metaRef = fbDb.ref('parcel_live/_meta/warehouseName');
+      metaListener = metaRef.on('value', (snap) => {
+        const val = snap.val();
+        if (typeof val === 'string' && val.trim()) {
+          warehouseName = val.trim();
+          try { localStorage.setItem(WAREHOUSE_KEY, warehouseName); } catch (e) {}
+          updateWarehouseUI();
+        }
+      });
+    }
+
     function subscribeToDate(dateKey) {
       detachListener();
       currentParcels = [];
@@ -635,6 +705,7 @@
         }
         fbApp = firebase.initializeApp(fbConfig, 'dash_' + Date.now());
         fbDb = fbApp.database();
+        subscribeWarehouseMeta();
         const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
         subscribeToDate(selectedDate);
       } catch (e) {
@@ -731,6 +802,7 @@
 
         const summaryRows = [
           ['Live Parcel Report', selectedDate],
+          ['Warehouse', warehouseName || 'Not Set'],
           ['Total Parcels', currentParcels.length],
           ['', ''],
           ['Courier', 'Count'],
@@ -773,7 +845,7 @@
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         doc.setFontSize(16);
         doc.setFont('helvetica', 'bold');
-        doc.text(`Live Parcel Report — ${selectedDate}`, 14, 18);
+        doc.text(`Live Parcel Report — ${selectedDate}${warehouseName ? ' (' + warehouseName + ')' : ''}`, 14, 18);
         doc.setFontSize(10);
         doc.text(`Total Parcels: ${currentParcels.length}`, 14, 27);
         doc.setFont('helvetica', 'normal');
@@ -863,26 +935,6 @@
       document.getElementById('setupBanner').classList.remove('hidden');
       closeFbModal();
       showToast('Firebase disconnected');
-    });
-
-    // Clear Day Confirmation
-    const confirmModal = document.getElementById('confirmModal');
-    document.getElementById('btnClearDay').addEventListener('click', () => {
-      if (!fbDb) return showToast('Connect Firebase first');
-      if (!currentParcels.length) return showToast('No parcels to clear for this date');
-      confirmModal.classList.remove('hidden');
-    });
-    document.getElementById('btnConfirmCancel').addEventListener('click', () => confirmModal.classList.add('hidden'));
-    document.getElementById('btnConfirmYes').addEventListener('click', async () => {
-      confirmModal.classList.add('hidden');
-      if (!fbDb) return;
-      const selectedDate = dateInput.value || getLocalDateKey();
-      try {
-        await fbDb.ref(`parcel_live/${selectedDate}`).remove();
-        showToast(`Cleared Firebase data for ${selectedDate}`);
-      } catch (e) {
-        showToast('Failed to clear Firebase data');
-      }
     });
 
     // Auto-load config from URL hash (#fb=...) or localStorage

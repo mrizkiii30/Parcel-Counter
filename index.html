@@ -286,10 +286,6 @@
                   <i data-lucide="shield-check" class="w-3 h-3"></i>
                   <span id="guard24hLabel">48h Guard: 0</span>
                 </span>
-                <button id="btnToggleFirebase" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition" title="Configure Firebase Real-Time Sync in Settings">
-                  <i data-lucide="flame" class="w-3 h-3"></i>
-                  <span id="fbHeaderLabel">Firebase: Off</span>
-                </button>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -503,24 +499,11 @@
           </div>
         </div>
 
-        <!-- 48h Anti-Repeat Guard & Cloud Sync -->
-        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+        <!-- 48h Anti-Repeat Guard -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">48h Anti-Repeat &amp; Firebase</h4>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">48h Anti-Repeat Guard</h4>
             <button id="btnClear24h" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Clear 48h Memory</button>
-          </div>
-          <div id="firebaseSyncPanel" class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold text-amber-950">Firebase Real-Time Dashboard Sync</p>
-              <span id="fbStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Off</span>
-            </div>
-            <textarea id="inputFirebaseConfig" rows="3" placeholder='Paste firebaseConfig JSON or Database URL (https://...firebasedatabase.app)' class="w-full text-[11px] mono px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-            <div class="flex flex-wrap gap-1.5">
-              <button id="btnSaveFirebase" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Save &amp; Connect</button>
-              <button id="btnCopyDashLink" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold">Copy Dashboard Link</button>
-              <button id="btnOpenFbManage" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Manage Live Data</button>
-              <button id="btnClearFirebase" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Disconnect</button>
-            </div>
           </div>
         </div>
 
@@ -592,49 +575,8 @@
     </div>
   </div>
 
-  <!-- Separate Firebase Live Data Control Modal -->
-  <div id="fbManageModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="database" class="w-4 h-4 text-amber-600"></i>
-          <h3 class="text-sm font-extrabold text-slate-900">Firebase Live Data Control</h3>
-        </div>
-        <button id="btnCloseFbManage" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <p class="text-[11px] text-slate-600 leading-relaxed">
-          Manage warehouse label and live parcel records on the viewer dashboard (<span class="font-semibold">dashboard.html</span>). Viewers cannot delete parcel data from their screen.
-        </p>
-        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
-          <label for="inputWarehouseName" class="block text-[11px] font-bold text-amber-950">Warehouse Name (Synced to Dashboard)</label>
-          <div class="flex gap-2">
-            <input id="inputWarehouseName" type="text" maxlength="60" placeholder="e.g. Shah Alam Hub 01" class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button id="btnSaveWarehouse" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Save</button>
-          </div>
-        </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-          <label for="fbManageDate" class="block text-[11px] font-bold text-slate-700">Clear Specific Date on Firebase</label>
-          <div class="flex gap-2">
-            <input id="fbManageDate" type="date" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800" />
-            <button id="btnFbClearDay" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Clear Day</button>
-          </div>
-        </div>
-        <div class="rounded-xl bg-rose-50/80 border border-rose-200 p-3 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-bold text-rose-900">Reset All Firebase Dates</p>
-            <p class="text-[10px] text-rose-700">Removes all live parcel history in Firebase.</p>
-          </div>
-          <button id="btnFbClearAll" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">Reset All</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- In-Page Confirmation Modal -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -834,130 +776,6 @@
     }
 
     prune24hHistory();
-
-    const FIREBASE_CFG_KEY = 'parcel_firebase_config_v1';
-    const WAREHOUSE_KEY = 'parcel_warehouse_name_v1';
-    let warehouseName = '';
-    try { warehouseName = localStorage.getItem(WAREHOUSE_KEY) || ''; } catch (e) {}
-    let fbConfig = null;
-    let fbApp = null;
-    let fbDb = null;
-
-    function parseFirebaseConfigInput(raw) {
-      const trimmed = (raw || '').trim();
-      if (!trimmed) return null;
-      if (/^https:\/\//i.test(trimmed) && !trimmed.includes('{')) {
-        return { databaseURL: trimmed };
-      }
-      // Support pasting JS snippet like `const firebaseConfig = { apiKey: "...", ... };`
-      let body = trimmed;
-      const braceStart = body.indexOf('{');
-      const braceEnd = body.lastIndexOf('}');
-      if (braceStart !== -1 && braceEnd > braceStart) {
-        body = body.slice(braceStart, braceEnd + 1);
-      }
-      try {
-        return JSON.parse(body);
-      } catch (e) {
-        // Convert JS object literal keys to valid JSON
-        try {
-          const jsonified = body
-            .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
-            .replace(/'/g, '"')
-            .replace(/,\s*}/g, '}');
-          return JSON.parse(jsonified);
-        } catch (err) {
-          return null;
-        }
-      }
-    }
-
-    function setFirebaseStatus(status, label) {
-      const pill = document.getElementById('fbStatusPill');
-      if (pill) {
-        pill.textContent = label;
-        if (status === 'connected') {
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
-        } else if (status === 'error') {
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700';
-        } else if (status === 'connecting') {
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
-        } else {
-          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600';
-        }
-      }
-      const hdrBtn = document.getElementById('btnToggleFirebase');
-      const hdrLbl = document.getElementById('fbHeaderLabel');
-      if (hdrBtn && hdrLbl) {
-        hdrLbl.textContent = 'Firebase: ' + label;
-        if (status === 'connected') {
-          hdrBtn.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition';
-        } else if (status === 'error') {
-          hdrBtn.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 transition';
-        } else if (status === 'connecting') {
-          hdrBtn.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 transition';
-        } else {
-          hdrBtn.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition';
-        }
-      }
-    }
-
-    async function initFirebaseSync() {
-      if (!fbConfig || !fbConfig.databaseURL) {
-        setFirebaseStatus('off', 'Off');
-        return false;
-      }
-      setFirebaseStatus('connecting', 'Connecting...');
-      try {
-        if (!window.firebase) {
-          await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
-          await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
-        }
-        if (fbApp) {
-          try { await fbApp.delete(); } catch (e) {}
-          fbApp = null;
-          fbDb = null;
-        }
-        const appName = 'parcelScanner_' + Date.now();
-        fbApp = window.firebase.initializeApp(fbConfig, appName);
-        fbDb = fbApp.database();
-        setFirebaseStatus('connected', 'Live');
-        if (warehouseName) {
-          fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName).catch(() => {});
-        }
-        return true;
-      } catch (err) {
-        setFirebaseStatus('error', 'Error');
-        return false;
-      }
-    }
-
-    async function pushParcelToFirebase(record) {
-      if (!fbConfig || !fbConfig.databaseURL) return;
-      if (!fbDb) {
-        const ok = await initFirebaseSync();
-        if (!ok || !fbDb) return;
-      }
-      try {
-        const dateKey = getLocalDateKey(new Date(record.firstScanISO));
-        const safeCode = String(record.code).replace(/[.#$\[\]\/]/g, '_');
-        await fbDb.ref(`parcel_live/${dateKey}/scans/${safeCode}`).set({
-          code: record.code,
-          courier: record.courier,
-          courierLabel: record.courierLabel || record.courier,
-          firstScanISO: record.firstScanISO,
-          ts: Date.now()
-        });
-        setFirebaseStatus('connected', 'Live');
-      } catch (err) {
-        setFirebaseStatus('error', 'Sync Error');
-      }
-    }
-
-    try {
-      const savedFb = localStorage.getItem(FIREBASE_CFG_KEY);
-      if (savedFb) fbConfig = JSON.parse(savedFb);
-    } catch (e) {}
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -1269,7 +1087,6 @@
         save24hHistory();
         saveState();
         recordDailyParcel(record);
-        pushParcelToFirebase(record);
         renderAll();
 
         playSuccessSound();
@@ -2108,100 +1925,6 @@
       if (e.target.id === 'settingsModal') closeSettingsModal();
     });
 
-    const fbManageModal = document.getElementById('fbManageModal');
-    const fbManageDateInput = document.getElementById('fbManageDate');
-    if (fbManageDateInput) fbManageDateInput.value = getLocalDateKey();
-
-    function closeFbManageModal() {
-      fbManageModal?.classList.add('hidden');
-    }
-
-    document.getElementById('btnOpenFbManage').addEventListener('click', async () => {
-      if (!fbConfig || !fbConfig.databaseURL) {
-        showToast('Save & Connect Firebase first');
-        return;
-      }
-      if (!fbDb) await initFirebaseSync();
-      if (fbManageDateInput) fbManageDateInput.value = getLocalDateKey();
-      const whInput = document.getElementById('inputWarehouseName');
-      if (whInput) whInput.value = warehouseName;
-      closeSettingsModal();
-      fbManageModal?.classList.remove('hidden');
-    });
-
-    document.getElementById('btnCloseFbManage').addEventListener('click', closeFbManageModal);
-    document.getElementById('btnSaveWarehouse').addEventListener('click', async () => {
-      const val = (document.getElementById('inputWarehouseName')?.value || '').trim();
-      warehouseName = val;
-      try { localStorage.setItem(WAREHOUSE_KEY, warehouseName); } catch (e) {}
-      if (fbDb) {
-        try {
-          if (warehouseName) {
-            await fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName);
-          } else {
-            await fbDb.ref('parcel_live/_meta/warehouseName').remove();
-          }
-          showToast(warehouseName ? `Warehouse set: ${warehouseName}` : 'Warehouse name cleared');
-        } catch (err) {
-          showToast('Saved locally — Firebase sync failed');
-        }
-      } else {
-        showToast(warehouseName ? `Warehouse saved locally: ${warehouseName}` : 'Warehouse name cleared');
-      }
-    });
-    fbManageModal?.addEventListener('click', (e) => {
-      if (e.target.id === 'fbManageModal') closeFbManageModal();
-    });
-
-    document.getElementById('btnFbClearDay').addEventListener('click', () => {
-      const targetDate = fbManageDateInput?.value || getLocalDateKey();
-      if (!fbDb) {
-        showToast('Firebase is not connected');
-        return;
-      }
-      openConfirmModal(
-        'Clear Firebase Day?',
-        `Delete all live dashboard parcel records for ${targetDate} from Firebase?`,
-        async () => {
-          try {
-            await fbDb.ref(`parcel_live/${targetDate}`).remove();
-            closeFbManageModal();
-            showToast(`Cleared Firebase live data for ${targetDate}`);
-          } catch (err) {
-            showToast('Failed to clear Firebase data');
-          }
-        }
-      );
-    });
-
-    document.getElementById('btnFbClearAll').addEventListener('click', () => {
-      if (!fbDb) {
-        showToast('Firebase is not connected');
-        return;
-      }
-      openConfirmModal(
-        'Reset All Firebase Live Data?',
-        'This will permanently delete ALL dates and live parcel records in Firebase for all viewers.',
-        async () => {
-          try {
-            await fbDb.ref('parcel_live').remove();
-            if (warehouseName) {
-              await fbDb.ref('parcel_live/_meta/warehouseName').set(warehouseName);
-            }
-            closeFbManageModal();
-            showToast('All Firebase live dashboard data cleared');
-          } catch (err) {
-            showToast('Failed to reset Firebase data');
-          }
-        }
-      );
-    });
-
-    document.getElementById('btnToggleFirebase').addEventListener('click', () => {
-      openSettingsModal();
-      setTimeout(() => document.getElementById('inputFirebaseConfig')?.focus(), 100);
-    });
-
     document.getElementById('chkAllFormats')?.addEventListener('change', async () => {
       const wasScanning = isScanning;
       if (wasScanning) await stopCamera();
@@ -2468,50 +2191,6 @@
       saveState();
       renderAll();
       showToast(state.scanLock === 'ALL' ? 'Scan Lock disabled (All Couriers)' : `Scan Lock active: ${getScanLockLabel(state.scanLock)} only`);
-    });
-
-    const inputFirebaseEl = document.getElementById('inputFirebaseConfig');
-    if (inputFirebaseEl && fbConfig) {
-      inputFirebaseEl.value = JSON.stringify(fbConfig, null, 2);
-      initFirebaseSync();
-    }
-
-    document.getElementById('btnSaveFirebase').addEventListener('click', async () => {
-      const parsed = parseFirebaseConfigInput(inputFirebaseEl.value);
-      if (!parsed || !parsed.databaseURL) {
-        showToast('Invalid Firebase config — include databaseURL');
-        return;
-      }
-      fbConfig = parsed;
-      try { localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(fbConfig)); } catch (e) {}
-      inputFirebaseEl.value = JSON.stringify(fbConfig, null, 2);
-      const ok = await initFirebaseSync();
-      showToast(ok ? 'Firebase connected for real-time sync!' : 'Firebase connection failed');
-    });
-
-    document.getElementById('btnClearFirebase').addEventListener('click', async () => {
-      fbConfig = null;
-      if (fbApp) { try { await fbApp.delete(); } catch (e) {} fbApp = null; fbDb = null; }
-      try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
-      inputFirebaseEl.value = '';
-      setFirebaseStatus('off', 'Off');
-      showToast('Firebase disconnected');
-    });
-
-    document.getElementById('btnCopyDashLink').addEventListener('click', async () => {
-      if (!fbConfig || !fbConfig.databaseURL) {
-        showToast('Save Firebase config first');
-        return;
-      }
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(fbConfig))));
-      const baseUrl = window.location.href.split('#')[0].replace(/\/[^\/]*$/, '/');
-      const dashUrl = (baseUrl.startsWith('http') ? baseUrl + 'dashboard.html' : 'dashboard.html') + '#fb=' + encoded;
-      try {
-        await navigator.clipboard.writeText(dashUrl);
-        showToast('Dashboard sync link copied!');
-      } catch (e) {
-        showToast('Link ready: ' + dashUrl.slice(0, 45) + '...');
-      }
     });
 
     document.getElementById('inputVolume').value = Math.round(state.volume * 100);

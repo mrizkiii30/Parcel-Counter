@@ -729,10 +729,43 @@
       if (changed) saveDailyLog();
     }
 
+    const _pendingSaves = { state: false, history: false, daily: false };
+    let _saveFlushScheduled = false;
+
+    function flushPendingSaves() {
+      _saveFlushScheduled = false;
+      if (_pendingSaves.state) {
+        _pendingSaves.state = false;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      if (_pendingSaves.history) {
+        _pendingSaves.history = false;
+        try { localStorage.setItem(GUARD_24H_KEY, JSON.stringify(history24h)); } catch (e) {}
+      }
+      if (_pendingSaves.daily) {
+        _pendingSaves.daily = false;
+        try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog)); } catch (e) {}
+      }
+    }
+
+    function scheduleStorageFlush() {
+      if (_saveFlushScheduled) return;
+      _saveFlushScheduled = true;
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(flushPendingSaves, { timeout: 600 });
+      } else {
+        setTimeout(flushPendingSaves, 60);
+      }
+    }
+
+    window.addEventListener('pagehide', flushPendingSaves);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushPendingSaves();
+    });
+
     function saveDailyLog() {
-      try {
-        localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog));
-      } catch (e) {}
+      _pendingSaves.daily = true;
+      scheduleStorageFlush();
     }
 
     function ensureDayBucket(dateKey) {
@@ -796,9 +829,8 @@
     }
 
     function save24hHistory() {
-      try {
-        localStorage.setItem(GUARD_24H_KEY, JSON.stringify(history24h));
-      } catch (e) {}
+      _pendingSaves.history = true;
+      scheduleStorageFlush();
     }
 
     prune24hHistory();
@@ -938,9 +970,8 @@
     } catch (e) {}
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      _pendingSaves.state = true;
+      scheduleStorageFlush();
     }
 
     function detectCourier(rawCode) {

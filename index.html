@@ -414,6 +414,10 @@
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               <span>PDF</span>
             </button>
+            <button id="btnDashWA" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-green-600 hover:bg-green-700 text-white transition" title="Share daily summary to WhatsApp">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>WhatsApp</span>
+            </button>
             <button id="btnDashReset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition" title="Clear Day or Reset Total">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>Reset</span>
@@ -474,14 +478,10 @@
         <!-- Audio & SFX -->
         <div class="space-y-2.5">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Audio &amp; SFX</h4>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <button id="btnToggleAudio" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
               <i id="iconAudio" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
               <span id="labelAudio">Beep: ON</span>
-            </button>
-            <button id="btnToggleSecondSfx" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition">
-              <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-              <span id="labelSecondSfx">SFX 2: ON</span>
             </button>
             <button id="btnToggleVoice" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
               <i id="iconVoice" data-lucide="mic" class="w-3.5 h-3.5 text-sky-400"></i>
@@ -515,9 +515,9 @@
               <label for="selectResolution" class="block text-[11px] font-semibold text-slate-600 mb-1">Camera Resolution</label>
               <select id="selectResolution" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
                 <option value="auto">Auto</option>
-                <option value="720p" selected>HD 720p</option>
+                <option value="480p" selected>SD 480p (Cool / Default)</option>
+                <option value="720p">HD 720p (Sharp 1D)</option>
                 <option value="1080p">FHD 1080p</option>
-                <option value="480p">SD 480p</option>
               </select>
             </div>
             <div>
@@ -570,6 +570,54 @@
             <button type="button" data-sample="EC884352567MY" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition mono">EC884352567MY</button>
             <button type="button" data-sample="NVMY882716492" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition mono">NVMY882716492</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Summary Share Modal -->
+  <div id="waShareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900">Share Summary to WhatsApp</h3>
+        </div>
+        <button id="btnCloseWaModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="waCourierSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Courier Filter</label>
+            <select id="waCourierSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800">
+              <option value="ALL">All Couriers</option>
+              <option value="SPXMY">Shopee Xpress (SPXMY)</option>
+              <option value="JNT">J&amp;T Express (JNT)</option>
+              <option value="POSLAJU">Pos Laju</option>
+              <option value="NINJAVAN">Ninja Van</option>
+              <option value="GDEX">GDEX</option>
+              <option value="OTHER">General / Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="waNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Note / Hub (Optional)</label>
+            <input id="waNoteInput" type="text" maxlength="50" placeholder="e.g. Hub Shah Alam" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500" />
+          </div>
+        </div>
+        <div>
+          <label for="waPreviewText" class="block text-[11px] font-bold text-slate-600 mb-1">Message Preview (No Tracking Numbers)</label>
+          <textarea id="waPreviewText" rows="7" readonly class="w-full mono text-[11px] p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnWaCopyText" type="button" class="px-3 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Copy Text</button>
+          <button id="btnWaOpenApp" type="button" class="px-3 py-2.5 rounded-xl font-bold bg-green-600 hover:bg-green-700 text-white transition inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Open WhatsApp</span>
+          </button>
         </div>
       </div>
     </div>
@@ -746,7 +794,6 @@
       parcels: [],
       totalRepeatsBlocked: 0,
       audioEnabled: true,
-      secondSfxEnabled: true,
       voiceEnabled: true,
       volume: 1.0,
       scanLock: 'ALL'
@@ -821,90 +868,81 @@
         if (audioCtx && audioCtx.state === 'running') {
           audioCtx.suspend().catch(() => {});
         }
-      }, 3000);
+      }, 10000);
     }
 
-    function ensureAudioContext() {
+    async function ensureAudioContext() {
       clearTimeout(audioSuspendTimer);
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        try { await audioCtx.resume(); } catch (e) {}
       }
       scheduleAudioSuspend();
+      return audioCtx;
     }
 
-    const SECOND_SFX_URL = 'https://www.soundjay.com/buttons_c2026/sounds/button-3.mp3';
-    const secondSfxAudio = new Audio(SECOND_SFX_URL);
-    secondSfxAudio.preload = 'auto';
-
-    function playSecondSfx() {
-      if (!state.audioEnabled || !state.secondSfxEnabled) return;
-      try {
-        secondSfxAudio.pause();
-        secondSfxAudio.currentTime = 0;
-        secondSfxAudio.volume = Math.max(0, Math.min(1, state.volume));
-        const p = secondSfxAudio.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch (e) {}
-    }
-
-    function playSuccessSound() {
+    async function playSuccessSound() {
       if (!state.audioEnabled) return;
-      ensureAudioContext();
-      if (audioCtx) {
-        const now = audioCtx.currentTime;
-        const dur = 0.12;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(2600, now);
+      const ctx = await ensureAudioContext();
+      if (ctx) {
+        const now = ctx.currentTime + 0.015;
+        const dur = 0.11;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        // Clean sine wave prevents speaker clipping/crackling on smartphones
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2400, now);
 
-        const peak = Math.max(0.05, Math.min(0.95, state.volume * 0.78));
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(peak, now + 0.006);
-        gain.gain.setValueAtTime(peak, now + dur - 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        const peak = Math.max(0.05, Math.min(0.65, state.volume * 0.55));
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.01);
+        gain.gain.setValueAtTime(peak, now + dur - 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + dur + 0.01);
+        osc.stop(now + dur + 0.015);
       }
-      if (state.secondSfxEnabled) setTimeout(playSecondSfx, 130);
     }
 
-    function playWarningBeep(freq, startOffset, duration) {
-      const now = audioCtx.currentTime + startOffset;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    function playWarningBeep(ctx, freq, startOffset, duration) {
+      const now = ctx.currentTime + 0.015 + startOffset;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
 
-      osc.type = 'square';
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
 
-      const peak = Math.max(0.05, Math.min(0.95, state.volume * 0.78));
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.004);
-      gain.gain.setValueAtTime(peak, now + duration - 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2800, now);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      const peak = Math.max(0.05, Math.min(0.7, state.volume * 0.6));
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+      gain.gain.setValueAtTime(peak, now + duration - 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
 
       osc.start(now);
-      osc.stop(now + duration + 0.01);
+      osc.stop(now + duration + 0.015);
     }
 
-    function playRepeatSound() {
+    async function playRepeatSound() {
       if (!state.audioEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
+      const ctx = await ensureAudioContext();
+      if (!ctx) return;
       // Classic hardware warehouse scanner 3-beep reject/duplicate alert (tit-tit-tiiit)
-      playWarningBeep(720, 0, 0.065);
-      playWarningBeep(720, 0.095, 0.065);
-      playWarningBeep(720, 0.19, 0.15);
+      playWarningBeep(ctx, 720, 0, 0.065);
+      playWarningBeep(ctx, 720, 0.095, 0.065);
+      playWarningBeep(ctx, 720, 0.19, 0.15);
     }
 
     let cachedEnVoice = null;
@@ -1090,7 +1128,7 @@
         renderAll();
 
         playSuccessSound();
-        setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), state.secondSfxEnabled ? 280 : 90);
+        setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), 90);
         showStatusBanner('new', record, courier);
       } else if (existingIndex !== -1) {
         const existing = state.parcels[existingIndex];
@@ -1282,14 +1320,6 @@
           lockIcon.className = 'w-3 h-3 text-slate-400';
         }
       }
-      const sfx2Btn = document.getElementById('btnToggleSecondSfx');
-      const sfx2Lbl = document.getElementById('labelSecondSfx');
-      if (sfx2Btn && sfx2Lbl) {
-        sfx2Lbl.textContent = state.secondSfxEnabled ? 'SFX 2: ON' : 'SFX 2: OFF';
-        sfx2Btn.className = state.secondSfxEnabled
-          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition shrink-0'
-          : 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 transition shrink-0';
-      }
       audioBtn.classList.toggle('opacity-60', !state.audioEnabled);
       voiceBtn.classList.toggle('opacity-60', !state.voiceEnabled);
 
@@ -1353,7 +1383,7 @@
 
     let html5QrCode = null;
     let isScanning = false;
-    const CAMERA_IDLE_MS = 3 * 60 * 1000;
+    const CAMERA_IDLE_MS = 80 * 1000;
     let lastScanActivityTime = Date.now();
     let cameraIdleTimer = null;
 
@@ -1404,28 +1434,28 @@
           }
         } catch (camErr) {}
 
-        const resMode = document.getElementById('selectResolution')?.value || '720p';
+        const resMode = document.getElementById('selectResolution')?.value || '480p';
         const resMap = {
           '480p': { width: { ideal: 640 }, height: { ideal: 480 } },
           '720p': { width: { ideal: 1280 }, height: { ideal: 720 } },
           '1080p': { width: { ideal: 1920 }, height: { ideal: 1080 } }
         };
+        const fpsCap = { frameRate: { ideal: 15, max: 20 } };
 
         const baseConfig = {
           fps: 10,
           qrbox: (viewfinderWidth, viewfinderHeight) => ({
-            width: Math.max(180, Math.min(viewfinderWidth - 20, Math.floor(viewfinderWidth * 0.78))),
-            height: Math.max(100, Math.min(viewfinderHeight - 20, Math.floor(viewfinderHeight * 0.42)))
+            width: Math.max(200, Math.min(viewfinderWidth - 16, Math.floor(viewfinderWidth * 0.84))),
+            height: Math.max(104, Math.min(viewfinderHeight - 20, Math.floor(viewfinderHeight * 0.42)))
           }),
           disableFlip: true
         };
 
         const configWithRes = { ...baseConfig };
-        if (resMap[resMode]) {
-          configWithRes.videoConstraints = typeof cameraTarget === 'string'
-            ? { deviceId: { exact: cameraTarget }, ...resMap[resMode] }
-            : { facingMode: 'environment', ...resMap[resMode] };
-        }
+        const resConstraint = resMap[resMode] || {};
+        configWithRes.videoConstraints = typeof cameraTarget === 'string'
+          ? { deviceId: { exact: cameraTarget }, ...fpsCap, ...resConstraint }
+          : { facingMode: 'environment', ...fpsCap, ...resConstraint };
 
         try {
           await html5QrCode.start(
@@ -1454,7 +1484,7 @@
         cameraIdleTimer = setInterval(() => {
           if (isScanning && (Date.now() - lastScanActivityTime) >= CAMERA_IDLE_MS) {
             stopCamera();
-            showToast('Camera auto-paused after 3m idle to save battery');
+            showToast('Camera auto-paused after 80s idle to save battery');
           }
         }, 15000);
         document.getElementById('camPlaceholder').classList.add('hidden');
@@ -1568,7 +1598,7 @@
       ensureAudioContext();
       triggerLED('new');
       playSuccessSound();
-      setTimeout(() => speakText('New parcel, one'), state.secondSfxEnabled ? 280 : 90);
+      setTimeout(() => speakText('New parcel, one'), 90);
     });
 
     document.getElementById('btnTestRepeat').addEventListener('click', () => {
@@ -1589,14 +1619,6 @@
       saveState();
       renderAll();
       if (state.voiceEnabled) speakText('Voice enabled');
-    });
-
-    document.getElementById('btnToggleSecondSfx').addEventListener('click', () => {
-      ensureAudioContext();
-      state.secondSfxEnabled = !state.secondSfxEnabled;
-      saveState();
-      renderAll();
-      if (state.secondSfxEnabled && state.audioEnabled) playSecondSfx();
     });
 
     document.getElementById('inputVolume').addEventListener('input', (e) => {
@@ -2191,6 +2213,132 @@
       saveState();
       renderAll();
       showToast(state.scanLock === 'ALL' ? 'Scan Lock disabled (All Couriers)' : `Scan Lock active: ${getScanLockLabel(state.scanLock)} only`);
+    });
+
+    const WA_NOTE_KEY = 'parcel_wa_note_v1';
+    let waSourceMode = 'session'; // 'session' | 'dashboard'
+    const waModal = document.getElementById('waShareModal');
+    const waCourierSelect = document.getElementById('waCourierSelect');
+    const waNoteInput = document.getElementById('waNoteInput');
+    const waPreviewText = document.getElementById('waPreviewText');
+
+    try {
+      const savedNote = localStorage.getItem(WA_NOTE_KEY);
+      if (savedNote && waNoteInput) waNoteInput.value = savedNote;
+    } catch (e) {}
+
+    function buildWhatsAppSummary() {
+      const filter = waCourierSelect?.value || 'ALL';
+      const note = (waNoteInput?.value || '').trim();
+      const courierNames = {
+        SPXMY: 'Shopee Xpress (SPXMY)',
+        JNT: 'J&T Express (JNT)',
+        POSLAJU: 'Pos Laju',
+        NINJAVAN: 'Ninja Van',
+        GDEX: 'GDEX',
+        OTHER: 'General / Other'
+      };
+
+      let items = [];
+      let dateLabel = getLocalDateKey();
+
+      if (waSourceMode === 'dashboard') {
+        dateLabel = document.getElementById('dashDateInput')?.value || getLocalDateKey();
+        const bucket = dailyLog[dateLabel] || { parcels: [] };
+        items = (bucket.parcels || []).map(p => ({
+          courier: p.courier || 'OTHER',
+          timeISO: p.timeISO
+        }));
+      } else {
+        items = (state.parcels || []).map(p => ({
+          courier: p.courier || 'OTHER',
+          timeISO: p.firstScanISO
+        }));
+      }
+
+      const filtered = filter === 'ALL' ? items : items.filter(x => x.courier === filter);
+
+      let timeRange = '-';
+      if (filtered.length > 0) {
+        const times = filtered
+          .map(x => new Date(x.timeISO).getTime())
+          .filter(t => !Number.isNaN(t))
+          .sort((a, b) => a - b);
+        if (times.length > 0) {
+          const fmt = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+          timeRange = times.length === 1 ? fmt(times[0]) : `${fmt(times[0])} - ${fmt(times[times.length - 1])}`;
+        }
+      }
+
+      const lines = ['*PARCEL SCAN REPORT*'];
+      if (note) lines.push(`Location / Note: ${note}`);
+      lines.push(`Date: ${dateLabel}`);
+      lines.push(`Time Range: ${timeRange}`);
+
+      if (filter !== 'ALL') {
+        lines.push(`Courier: *${courierNames[filter] || filter}*`);
+        lines.push(`Total Parcels: *${filtered.length}*`);
+      } else {
+        lines.push(`Total Parcels: *${filtered.length}*`);
+        const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+        filtered.forEach(x => { counts[x.courier] = (counts[x.courier] || 0) + 1; });
+        const nonZero = Object.entries(counts).filter(([, c]) => c > 0);
+        if (nonZero.length > 0) {
+          lines.push('');
+          lines.push('*Courier Breakdown:*');
+          nonZero.forEach(([k, c]) => {
+            lines.push(`- ${courierNames[k] || k}: ${c}`);
+          });
+        }
+      }
+
+      if (waPreviewText) waPreviewText.value = lines.join('\n');
+      return lines.join('\n');
+    }
+
+    function openWaShareModal() {
+      waSourceMode = 'dashboard';
+      const selectedDate = document.getElementById('dashDateInput')?.value || getLocalDateKey();
+      const bucket = dailyLog[selectedDate] || { parcels: [] };
+      if (!bucket.parcels.length) {
+        showToast('No daily parcels to share');
+        return;
+      }
+      waCourierSelect.value = 'ALL';
+      buildWhatsAppSummary();
+      waModal?.classList.remove('hidden');
+    }
+
+    function closeWaShareModal() {
+      waModal?.classList.add('hidden');
+    }
+
+    document.getElementById('btnDashWA').addEventListener('click', openWaShareModal);
+    document.getElementById('btnCloseWaModal').addEventListener('click', closeWaShareModal);
+    waModal?.addEventListener('click', (e) => {
+      if (e.target.id === 'waShareModal') closeWaShareModal();
+    });
+
+    waCourierSelect?.addEventListener('change', buildWhatsAppSummary);
+    waNoteInput?.addEventListener('input', () => {
+      try { localStorage.setItem(WA_NOTE_KEY, waNoteInput.value.trim()); } catch (e) {}
+      buildWhatsAppSummary();
+    });
+
+    document.getElementById('btnWaCopyText').addEventListener('click', async () => {
+      const msg = buildWhatsAppSummary();
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast('WhatsApp summary copied');
+      } catch (e) {
+        showToast('Copy failed — select text manually');
+      }
+    });
+
+    document.getElementById('btnWaOpenApp').addEventListener('click', () => {
+      const msg = buildWhatsAppSummary();
+      const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      window.open(url, '_blank', 'noopener,noreferrer');
     });
 
     document.getElementById('inputVolume').value = Math.round(state.volume * 100);

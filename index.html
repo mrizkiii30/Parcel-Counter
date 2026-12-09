@@ -368,4 +368,1837 @@
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h2 class="text-sm font-bold text-slate-900">Daily Parcel Dashboard</h2>
-          <p class="text-xs text-slate-500">All parcels recorded in 1 day 
+          <p class="text-xs text-slate-500">All parcels recorded in 1 day (stays saved after session reset)</p>
+        </div>
+        <input id="dashDateInput" type="date" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 shrink-0" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Parcels (Day)</p>
+          <p id="dashTotalCount" class="text-2xl font-extrabold text-emerald-900 tabular-nums mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Repeats Blocked (Day)</p>
+          <p id="dashRepeatCount" class="text-2xl font-extrabold text-rose-900 tabular-nums mt-0.5">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courier Breakdown -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Courier Breakdown</h3>
+        <span id="dashTopCourier" class="text-[11px] font-semibold text-slate-500">—</span>
+      </div>
+      <div id="dashCourierBars" class="space-y-2"></div>
+    </div>
+
+    <!-- Hourly Activity -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
+      <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Hourly Scan Activity</h3>
+      <div id="dashHourlyList" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Daily Log Table & Export -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-3.5 border-b border-slate-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Daily Scan Log</h3>
+          <div class="flex items-center gap-1.5">
+            <button id="btnDashExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i>
+              <span>Excel</span>
+            </button>
+            <button id="btnDashPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>PDF</span>
+            </button>
+            <button id="btnDashReset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition" title="Clear Day or Reset Total">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="dashSearch" type="text" placeholder="Search tracking no. in this day..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 sticky top-0 z-10 border-b border-slate-200">
+            <tr>
+              <th class="py-2 px-3 w-8">#</th>
+              <th class="py-2 px-3">Tracking No.</th>
+              <th class="py-2 px-3">Courier</th>
+              <th class="py-2 px-3 text-right">Time</th>
+            </tr>
+          </thead>
+          <tbody id="dashTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+        <div id="dashEmptyState" class="py-10 px-4 text-center text-slate-400">
+          <i data-lucide="calendar-x" class="w-8 h-8 mx-auto mb-1.5 text-slate-300"></i>
+          <p class="text-xs font-semibold text-slate-600">No parcels recorded for this date</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="px-3 py-3 text-center text-xs text-slate-500 border-t border-slate-200 bg-white/70 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+    <span>Designed by <span class="font-bold text-slate-800">RIZKI</span> · Universal Parcel Counter MY</span>
+    <span>·</span>
+    <a href="https://github.com/bakwan477/Parcel-Tracking-Count-/issues/new" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900 underline">
+      <i data-lucide="bug" class="w-3 h-3"></i>
+      <span>Report Issue</span>
+    </a>
+  </footer>
+
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-sm font-bold">Scanner Settings</h3>
+        </div>
+        <button id="btnCloseSettings" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 space-y-4 text-xs">
+        <!-- Audio & SFX -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Audio &amp; SFX</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnToggleAudio" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
+              <i id="iconAudio" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="labelAudio">Beep: ON</span>
+            </button>
+            <button id="btnToggleSecondSfx" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition">
+              <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+              <span id="labelSecondSfx">SFX 2: ON</span>
+            </button>
+            <button id="btnToggleVoice" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
+              <i id="iconVoice" data-lucide="mic" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span id="labelVoice">Voice: ON</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <span class="font-semibold text-slate-600 shrink-0">Volume:</span>
+            <input id="inputVolume" type="range" min="0" max="100" value="100" class="flex-1 accent-emerald-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            <span id="labelVolume" class="font-bold text-slate-800 w-9 text-right tabular-nums shrink-0">100%</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnTestOk" type="button" class="px-3 py-2 rounded-xl font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">Test Beep + Voice</button>
+            <button id="btnTestRepeat" type="button" class="px-3 py-2 rounded-xl font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Test Repeat Alert</button>
+          </div>
+        </div>
+
+        <!-- 48h Anti-Repeat Guard -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">48h Anti-Repeat Guard</h4>
+            <button id="btnClear24h" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Clear 48h Memory</button>
+          </div>
+        </div>
+
+        <!-- Camera & Scanner Options -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Camera &amp; Verification</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="selectResolution" class="block text-[11px] font-semibold text-slate-600 mb-1">Camera Resolution</label>
+              <select id="selectResolution" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
+                <option value="auto">Auto</option>
+                <option value="720p" selected>HD 720p</option>
+                <option value="1080p">FHD 1080p</option>
+                <option value="480p">SD 480p</option>
+              </select>
+            </div>
+            <div>
+              <label for="selectCooldown" class="block text-[11px] font-semibold text-slate-600 mb-1">Same-Code Delay</label>
+              <select id="selectCooldown" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
+                <option value="1500">1.5s</option>
+                <option value="2500" selected>2.5s</option>
+                <option value="0">0s</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+              <input id="chkMinLength" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Strict Length</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+              <input id="chkTwoFrame" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>2x Verify</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+              <input id="chkAutoFocus" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>USB Auto-focus</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer" title="Default uses 5 fast courier formats (QR, Code128, Code39, ITF, EAN13) to save battery">
+              <input id="chkAllFormats" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>All 17 Formats</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Report Issue / GitHub -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Feedback &amp; Support</h4>
+          <a href="https://github.com/bakwan477/Parcel-Tracking-Count-/issues/new" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+            <i data-lucide="bug" class="w-4 h-4 text-amber-400"></i>
+            <span>Report Any Issue on GitHub</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+        </div>
+
+        <!-- Quick Test Sample Barcodes -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Test Samples</h4>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sample="SPXMY06626629639C" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition mono">SPXMY06626629639C</button>
+            <button type="button" data-sample="MY268365641789Y" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition mono">MY268365641789Y</button>
+            <button type="button" data-sample="680063427358515" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition mono">680063427358515 (JNT)</button>
+            <button type="button" data-sample="EC885794977MY" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition mono">EC885794977MY</button>
+            <button type="button" data-sample="EC884352567MY" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition mono">EC884352567MY</button>
+            <button type="button" data-sample="NVMY882716492" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition mono">NVMY882716492</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+          <p id="modalDesc" class="text-xs text-slate-600 mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="modalCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+        <button id="modalAlt" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900">Clear Day</button>
+        <button id="modalConfirm" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Yes, Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Pickup Truck Loading Overlay (Delete All) -->
+  <div id="pickupLoaderModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl text-center space-y-3 overflow-hidden">
+      <div class="relative h-14 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-end px-3 pb-2">
+        <!-- Road dashed line -->
+        <div class="absolute inset-x-0 bottom-2 border-b-2 border-dashed border-slate-300"></div>
+        <!-- Animated Courier Box Truck SVG -->
+        <div id="pickupTruckEl" class="relative z-10 inline-flex items-center">
+          <svg class="w-20 h-10 pickup-bounce" viewBox="0 0 88 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cargo Box Body (Courier Box Truck) -->
+            <rect x="4" y="6" width="48" height="26" rx="3" fill="#0F172A"/>
+            <!-- Courier Side Stripe & Parcel Emblem -->
+            <rect x="4" y="24" width="48" height="4" fill="#10B981"/>
+            <rect x="11" y="11" width="12" height="10" rx="1.5" fill="#F59E0B"/>
+            <path d="M11 14.5H23M17 11V14.5" stroke="#78350F" stroke-width="1.3"/>
+            <rect x="27" y="13" width="18" height="2.2" rx="1" fill="#94A3B8"/>
+            <rect x="27" y="17.5" width="12" height="2.2" rx="1" fill="#64748B"/>
+            <!-- Truck Cab -->
+            <path d="M54 12H67.5C70 12 72.2 13.4 73.5 15.8L77.5 22.5H81C82.7 22.5 84 23.8 84 25.5V31C84 32.1 83.1 33 82 33H54V12Z" fill="#1E293B"/>
+            <!-- Cab Windshield -->
+            <path d="M57 14.5H66.8C68.4 14.5 69.8 15.4 70.6 16.9L73.5 22H57V14.5Z" fill="#38BDF8"/>
+            <!-- Chassis Connector & Bumper -->
+            <rect x="4" y="31" width="80" height="3" rx="1.5" fill="#334155"/>
+            <!-- Headlight -->
+            <rect x="80.5" y="25" width="3.5" height="4" rx="1" fill="#FDE047"/>
+            <!-- Wheels -->
+            <circle cx="21" cy="36" r="6.5" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="21" cy="36" r="2.5" fill="#E2E8F0"/>
+            <circle cx="68" cy="36" r="6.5" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+            <circle cx="68" cy="36" r="2.5" fill="#E2E8F0"/>
+          </svg>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold text-slate-800">Clearing scanned parcels...</p>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="pickupProgressBar" class="h-full bg-emerald-500 rounded-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'parcel_counter_my_en_v1';
+    const DAILY_LOG_KEY = 'parcel_daily_dashboard_v1';
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let dailyLog = {};
+    try {
+      const savedDaily = localStorage.getItem(DAILY_LOG_KEY);
+      if (savedDaily) dailyLog = JSON.parse(savedDaily) || {};
+    } catch (e) {}
+
+    function pruneDailyLog() {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 30);
+      const cutoffKey = getLocalDateKey(cutoff);
+      let changed = false;
+      for (const k of Object.keys(dailyLog)) {
+        if (k < cutoffKey) {
+          delete dailyLog[k];
+          changed = true;
+        }
+      }
+      if (changed) saveDailyLog();
+    }
+
+    const _pendingSaves = { state: false, history: false, daily: false };
+    let _saveFlushScheduled = false;
+
+    function flushPendingSaves() {
+      _saveFlushScheduled = false;
+      if (_pendingSaves.state) {
+        _pendingSaves.state = false;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      if (_pendingSaves.history) {
+        _pendingSaves.history = false;
+        try { localStorage.setItem(GUARD_24H_KEY, JSON.stringify(history24h)); } catch (e) {}
+      }
+      if (_pendingSaves.daily) {
+        _pendingSaves.daily = false;
+        try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog)); } catch (e) {}
+      }
+    }
+
+    function scheduleStorageFlush() {
+      if (_saveFlushScheduled) return;
+      _saveFlushScheduled = true;
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(flushPendingSaves, { timeout: 600 });
+      } else {
+        setTimeout(flushPendingSaves, 60);
+      }
+    }
+
+    window.addEventListener('pagehide', flushPendingSaves);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushPendingSaves();
+    });
+
+    function saveDailyLog() {
+      _pendingSaves.daily = true;
+      scheduleStorageFlush();
+    }
+
+    function ensureDayBucket(dateKey) {
+      if (!dailyLog[dateKey]) {
+        dailyLog[dateKey] = { parcels: [], repeatsBlocked: 0 };
+      }
+      return dailyLog[dateKey];
+    }
+
+    function recordDailyParcel(record) {
+      const key = getLocalDateKey();
+      const bucket = ensureDayBucket(key);
+      if (!bucket.parcels.some(p => p.code === record.code)) {
+        bucket.parcels.unshift({
+          code: record.code,
+          courier: record.courier,
+          courierLabel: record.courierLabel,
+          timeISO: record.firstScanISO
+        });
+        saveDailyLog();
+      }
+    }
+
+    function recordDailyRepeat() {
+      const key = getLocalDateKey();
+      const bucket = ensureDayBucket(key);
+      bucket.repeatsBlocked = (bucket.repeatsBlocked || 0) + 1;
+      saveDailyLog();
+    }
+
+    pruneDailyLog();
+    const GUARD_24H_KEY = 'parcel_anti_repeat_48h_v1';
+    const GUARD_TTL_MS = 48 * 60 * 60 * 1000;
+
+    let state = {
+      parcels: [],
+      totalRepeatsBlocked: 0,
+      audioEnabled: true,
+      secondSfxEnabled: true,
+      voiceEnabled: true,
+      volume: 1.0,
+      scanLock: 'ALL'
+    };
+
+    let history24h = {};
+    try {
+      const saved24 = localStorage.getItem(GUARD_24H_KEY);
+      if (saved24) history24h = JSON.parse(saved24) || {};
+    } catch (e) {}
+
+    function prune24hHistory() {
+      const cutoff = Date.now() - GUARD_TTL_MS;
+      let changed = false;
+      for (const [k, ts] of Object.entries(history24h)) {
+        if (!ts || ts < cutoff) {
+          delete history24h[k];
+          changed = true;
+        }
+      }
+      if (changed) save24hHistory();
+    }
+
+    function save24hHistory() {
+      _pendingSaves.history = true;
+      scheduleStorageFlush();
+    }
+
+    prune24hHistory();
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.parcels)) {
+          state = { ...state, ...parsed };
+        }
+      }
+    } catch (e) {}
+
+    function saveState() {
+      _pendingSaves.state = true;
+      scheduleStorageFlush();
+    }
+
+    function detectCourier(rawCode) {
+      const code = rawCode.toUpperCase().trim();
+      if (/^SPXMY[A-Z0-9]+/.test(code) || /^MY\d{10,}[A-Z0-9]*$/.test(code)) {
+        return { key: 'SPXMY', label: 'SPXMY', badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200', voiceName: 'S P X' };
+      }
+      if (/^[A-Z]{2}\d{9}MY$/.test(code) || /^PL\d+/.test(code)) {
+        return { key: 'POSLAJU', label: 'Pos Laju', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200', voiceName: 'Pos Laju' };
+      }
+      if (/^(600|620|630|680|820)\d{7,}/.test(code) || /^(JT|JNT)[A-Z0-9]{6,}/.test(code) || (/^\d{12,15}$/.test(code) && /^[68]/.test(code))) {
+        return { key: 'JNT', label: 'J&T (JNT)', badgeClass: 'bg-red-100 text-red-800 border border-red-200', voiceName: 'J and T' };
+      }
+      if (/^(MYNJV|NVMY|NVSG|NJV|NV)[A-Z0-9]+/.test(code)) {
+        return { key: 'NINJAVAN', label: 'Ninja Van', badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200', voiceName: 'Ninja Van' };
+      }
+      if (/^(GDEX|GDX|GD|MYGD|CNMYG)[A-Z0-9]{4,}/.test(code) || /^\d{10}$/.test(code)) {
+        return { key: 'GDEX', label: 'GDEX', badgeClass: 'bg-blue-100 text-blue-800 border border-blue-200', voiceName: 'G Dex' };
+      }
+      return { key: 'OTHER', label: 'General / Other', badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200', voiceName: 'Parcel' };
+    }
+
+    let audioCtx = null;
+    let audioSuspendTimer = null;
+
+    function scheduleAudioSuspend() {
+      clearTimeout(audioSuspendTimer);
+      audioSuspendTimer = setTimeout(() => {
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        }
+      }, 3000);
+    }
+
+    function ensureAudioContext() {
+      clearTimeout(audioSuspendTimer);
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      scheduleAudioSuspend();
+    }
+
+    const SECOND_SFX_URL = 'https://www.soundjay.com/buttons_c2026/sounds/button-3.mp3';
+    const secondSfxAudio = new Audio(SECOND_SFX_URL);
+    secondSfxAudio.preload = 'auto';
+
+    function playSecondSfx() {
+      if (!state.audioEnabled || !state.secondSfxEnabled) return;
+      try {
+        secondSfxAudio.pause();
+        secondSfxAudio.currentTime = 0;
+        secondSfxAudio.volume = Math.max(0, Math.min(1, state.volume));
+        const p = secondSfxAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function playSuccessSound() {
+      if (!state.audioEnabled) return;
+      ensureAudioContext();
+      if (audioCtx) {
+        const now = audioCtx.currentTime;
+        const dur = 0.12;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(2600, now);
+
+        const peak = Math.max(0.05, Math.min(0.95, state.volume * 0.78));
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.006);
+        gain.gain.setValueAtTime(peak, now + dur - 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+      if (state.secondSfxEnabled) setTimeout(playSecondSfx, 130);
+    }
+
+    function playWarningBeep(freq, startOffset, duration) {
+      const now = audioCtx.currentTime + startOffset;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const peak = Math.max(0.05, Math.min(0.95, state.volume * 0.78));
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+      gain.gain.setValueAtTime(peak, now + duration - 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    }
+
+    function playRepeatSound() {
+      if (!state.audioEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+      // Classic hardware warehouse scanner 3-beep reject/duplicate alert (tit-tit-tiiit)
+      playWarningBeep(720, 0, 0.065);
+      playWarningBeep(720, 0.095, 0.065);
+      playWarningBeep(720, 0.19, 0.15);
+    }
+
+    let cachedEnVoice = null;
+    function refreshVoiceCache() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return;
+      cachedEnVoice = voices.find(v =>
+        v.lang && v.lang.startsWith('en') &&
+        /female|samantha|victoria|karen|zira|hazel|susan|aria|jenny|ava|allison|serena|moira|tessa|google uk english female|google us english/i.test(v.name)
+      ) || voices.find(v => v.lang && v.lang.startsWith('en')) || null;
+    }
+    if ('speechSynthesis' in window) {
+      refreshVoiceCache();
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceCache);
+    }
+
+    function speakText(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        if (!cachedEnVoice) refreshVoiceCache();
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        if (cachedEnVoice) utter.voice = cachedEnVoice;
+        utter.lang = cachedEnVoice ? cachedEnVoice.lang : 'en-US';
+        utter.pitch = 1.1;
+        utter.rate = 1.12;
+        utter.volume = Math.min(1, Math.max(0.25, state.volume * 1.2));
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    let lastCameraCode = '';
+    let lastCameraTime = 0;
+    let lastAnyCameraTime = 0;
+    let pendingFrameCode = '';
+    let pendingFrameTime = 0;
+
+    function validateTrackingCompleteness(code) {
+      if (code.length < 8) {
+        return { valid: false, reason: `Code too short (${code})` };
+      }
+      // Incomplete Ninja Van TikTok (MYNJV...) check
+      if (/^MYNJV/.test(code) && code.length < 14) {
+        return { valid: false, reason: `Incomplete Ninja Van code (${code})` };
+      }
+      // Incomplete SPXMY check
+      if (/^SPXMY/.test(code) && code.length < 15) {
+        return { valid: false, reason: `Incomplete SPXMY code (${code})` };
+      }
+      if (/^MY\d+$/.test(code) && code.length < 13) {
+        return { valid: false, reason: `Incomplete MY code (${code})` };
+      }
+      // Incomplete Pos Laju check (starts like EC8857949 without MY or <13 chars)
+      if (/^[A-Z]{2}\d{5,9}$/.test(code)) {
+        return { valid: false, reason: `Incomplete Pos Laju code (${code})` };
+      }
+      // Incomplete J&T check
+      if (/^(600|620|630|680|820)\d*$/.test(code) && code.length < 12) {
+        return { valid: false, reason: `Incomplete J&T code (${code})` };
+      }
+      if (/^(JT|JNT)[A-Z0-9]*$/.test(code) && code.length < 10) {
+        return { valid: false, reason: `Incomplete J&T code (${code})` };
+      }
+      return { valid: true };
+    }
+
+    let lastLockToastTime = 0;
+
+    function getScanLockLabel(key) {
+      const map = {
+        JNT: 'J&T / TikTok',
+        SPXMY: 'SPXMY',
+        POSLAJU: 'Pos Laju',
+        NINJAVAN: 'Ninja Van',
+        GDEX: 'GDEX'
+      };
+      return map[key] || key;
+    }
+
+    function extractTrackingCode(rawInput) {
+      const cleaned = String(rawInput || '').trim().toUpperCase();
+      if (!cleaned) return '';
+      if (/^[A-Z0-9-]+$/.test(cleaned)) {
+        return cleaned.replace(/-/g, '');
+      }
+      const patterns = [
+        /\b(SPXMY[A-Z0-9]{10,})\b/,
+        /\b(MYNJV[A-Z0-9]{8,})\b/,
+        /\b((?:NVMY|NVSG|NJV|NV)[A-Z0-9]{6,})\b/,
+        /\b(MY\d{10,}[A-Z0-9]*)\b/,
+        /\b([A-Z]{2}\d{9}MY)\b/,
+        /\b((?:JT|JNT)[A-Z0-9]{6,})\b/,
+        /\b((?:FMY|FE)[A-Z0-9]{6,})\b/,
+        /\b((?:600|620|630|680|820)\d{9,})\b/,
+        /\b([68]\d{11,14})\b/
+      ];
+      for (const re of patterns) {
+        const m = cleaned.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return cleaned;
+    }
+
+    function processCode(rawInput, source = 'manual') {
+      const code = extractTrackingCode(rawInput);
+      if (!code) return;
+
+      const courier = detectCourier(code);
+      const activeLock = state.scanLock || 'ALL';
+
+      if (source === 'camera') {
+        const now = Date.now();
+        lastScanActivityTime = now;
+
+        // 1. Strict length / completeness guard
+        if (document.getElementById('chkMinLength')?.checked) {
+          const check = validateTrackingCompleteness(code);
+          if (!check.valid) {
+            showToast(`Ignored: ${check.reason} — hold steady`);
+            return;
+          }
+        }
+
+        // 2. Scan Lock filter (ignore other couriers without blocking target courier)
+        if (activeLock !== 'ALL' && courier.key !== activeLock) {
+          if (now - lastLockToastTime > 1500) {
+            lastLockToastTime = now;
+            showToast(`Scan Lock (${getScanLockLabel(activeLock)}): Ignored ${courier.label}`);
+          }
+          return;
+        }
+
+        // 3. Cooldown for identical code already processed
+        const cooldownMs = parseInt(document.getElementById('selectCooldown').value, 10) || 0;
+        if (cooldownMs > 0 && code === lastCameraCode && (now - lastCameraTime) < cooldownMs) {
+          return;
+        }
+
+        // 4. 2-Frame consensus verify to prevent single-frame partial/misread errors
+        if (document.getElementById('chkTwoFrame')?.checked) {
+          if (code !== pendingFrameCode || (now - pendingFrameTime) > 1200) {
+            pendingFrameCode = code;
+            pendingFrameTime = now;
+            return;
+          }
+          pendingFrameCode = '';
+          pendingFrameTime = 0;
+        }
+
+        // 5. Prevent double-reading two different barcodes/QRs on the same label within 800ms
+        if (code !== lastCameraCode && (now - lastAnyCameraTime) < 800) {
+          return;
+        }
+        lastCameraCode = code;
+        lastCameraTime = now;
+        lastAnyCameraTime = now;
+      } else if (activeLock !== 'ALL' && courier.key !== activeLock) {
+        showToast(`Scan Lock (${getScanLockLabel(activeLock)}): ${code} (${courier.label}) ignored`);
+        return;
+      }
+
+      prune24hHistory();
+      const nowISO = new Date().toISOString();
+      const existingIndex = state.parcels.findIndex(p => p.code === code);
+      const guardTimestamp = history24h[code];
+
+      if (existingIndex === -1 && !guardTimestamp) {
+        const record = {
+          code,
+          courier: courier.key,
+          courierLabel: courier.label,
+          firstScanISO: nowISO,
+          lastScanISO: nowISO,
+          repeatCount: 0
+        };
+        state.parcels.unshift(record);
+        const scanTs = Date.now();
+        history24h[code] = scanTs;
+        save24hHistory();
+        saveState();
+        recordDailyParcel(record);
+        renderAll();
+
+        playSuccessSound();
+        setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), state.secondSfxEnabled ? 280 : 90);
+        showStatusBanner('new', record, courier);
+      } else if (existingIndex !== -1) {
+        const existing = state.parcels[existingIndex];
+        existing.repeatCount += 1;
+        existing.lastScanISO = nowISO;
+        state.totalRepeatsBlocked += 1;
+        recordDailyRepeat();
+
+        state.parcels.splice(existingIndex, 1);
+        state.parcels.unshift(existing);
+        saveState();
+        renderAll();
+
+        playRepeatSound();
+        showStatusBanner('repeat', existing, courier);
+      } else {
+        // Blocked by 48h Guard even after session Reset / Delete!
+        state.totalRepeatsBlocked += 1;
+        recordDailyRepeat();
+        saveState();
+        renderAll();
+
+        playRepeatSound();
+        showStatusBanner('repeat24h', {
+          code,
+          firstScanISO: new Date(guardTimestamp).toISOString(),
+          lastScanISO: nowISO,
+          repeatCount: 1
+        }, courier);
+      }
+    }
+
+    function resetStatusBanner() {
+      const green = document.getElementById('ledGreen');
+      const red = document.getElementById('ledRed');
+      if (green) green.classList.remove('led-green-on');
+      if (red) red.classList.remove('led-red-on');
+
+      const banner = document.getElementById('statusBanner');
+      const iconWrap = document.getElementById('statusIconWrap');
+      const badge = document.getElementById('statusBadge');
+      const courierEl = document.getElementById('statusCourier');
+      const title = document.getElementById('statusTitle');
+      const sub = document.getElementById('statusSub');
+      if (!banner) return;
+
+      clearTimeout(banner._animTimer);
+      banner.className = 'bg-white border-b-2 border-slate-200 px-3 py-2 space-y-1.5';
+      iconWrap.className = 'w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M12 8v8"/><path d="M17 8v8"/></svg>';
+      badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 truncate';
+      badge.textContent = 'READY TO SCAN';
+      courierEl.classList.add('hidden');
+      courierEl.textContent = '';
+      title.className = 'mono text-sm sm:text-base font-extrabold tracking-wide text-slate-900 break-all leading-tight';
+      sub.className = 'text-[11px] text-slate-500 leading-tight break-words';
+      title.textContent = 'Scan barcode or QR to count';
+      sub.textContent = '48h duplicate guard active. Date & time appear here.';
+    }
+
+    function triggerLED(type) {
+      const green = document.getElementById('ledGreen');
+      const red = document.getElementById('ledRed');
+      if (!green || !red) return;
+      green.classList.remove('led-green-on');
+      red.classList.remove('led-red-on');
+      void green.offsetWidth;
+      if (type === 'new') {
+        green.classList.add('led-green-on');
+      } else if (type === 'repeat' || type === 'repeat24h') {
+        red.classList.add('led-red-on');
+      }
+    }
+
+    function showStatusBanner(type, record, courier) {
+      triggerLED(type);
+      const banner = document.getElementById('statusBanner');
+      const iconWrap = document.getElementById('statusIconWrap');
+      const badge = document.getElementById('statusBadge');
+      const courierEl = document.getElementById('statusCourier');
+      const title = document.getElementById('statusTitle');
+      const sub = document.getElementById('statusSub');
+
+      banner.classList.remove('anim-success', 'anim-repeat', 'border-slate-200', 'border-emerald-400', 'border-red-700', 'bg-white', 'bg-emerald-50', 'bg-red-600');
+      void banner.offsetWidth;
+      clearTimeout(banner._animTimer);
+      banner._animTimer = setTimeout(() => {
+        banner.classList.remove('anim-success', 'anim-repeat');
+      }, 480);
+
+      courierEl.className = `text-xs font-bold px-2 py-0.5 rounded-full ${courier.badgeClass}`;
+      courierEl.textContent = courier.label;
+      courierEl.classList.remove('hidden');
+
+      if (type === 'new') {
+        banner.classList.add('border-emerald-400', 'bg-emerald-50', 'anim-success');
+        iconWrap.className = 'w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0';
+        iconWrap.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+        badge.className = 'text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
+        badge.textContent = `NEW PARCEL #${state.parcels.length}`;
+        title.className = 'mono text-sm sm:text-base font-extrabold tracking-wide text-slate-900 break-all leading-tight';
+        sub.className = 'text-[11px] font-medium text-slate-600 leading-tight break-words';
+        title.textContent = record.code;
+        sub.textContent = `Counted (${courier.label}) · ${formatDateTime(record.firstScanISO)}`;
+      } else if (type === 'repeat24h') {
+        banner.classList.add('border-red-700', 'bg-red-600', 'anim-repeat');
+        iconWrap.className = 'w-8 h-8 rounded-lg bg-white text-red-600 flex items-center justify-center shrink-0 shadow-sm';
+        iconWrap.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
+        badge.className = 'text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-900/90 text-white border border-red-300/40';
+        badge.textContent = '48H GUARD REPEAT — BLOCKED';
+        title.className = 'mono text-sm sm:text-base font-extrabold tracking-wide text-white break-all leading-tight';
+        sub.className = 'text-[11px] sm:text-xs font-bold text-white leading-snug break-words';
+        title.textContent = `REPEAT (48H): ${record.code}`;
+        sub.textContent = `First: ${formatDateTime(record.firstScanISO)} · Last Scan: ${formatDateTime(record.lastScanISO || new Date().toISOString())}`;
+      } else {
+        banner.classList.add('border-red-700', 'bg-red-600', 'anim-repeat');
+        iconWrap.className = 'w-8 h-8 rounded-lg bg-white text-red-600 flex items-center justify-center shrink-0 shadow-sm';
+        iconWrap.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
+        badge.className = 'text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-900/90 text-white border border-red-300/40';
+        badge.textContent = `REPEAT (${record.repeatCount}x) — NOT COUNTED`;
+        title.className = 'mono text-sm sm:text-base font-extrabold tracking-wide text-white break-all leading-tight';
+        sub.className = 'text-[11px] sm:text-xs font-bold text-white leading-snug break-words';
+        title.textContent = `REPEAT ALERT: ${record.code}`;
+        sub.textContent = `First: ${formatDateTime(record.firstScanISO)} · Last Scan: ${formatDateTime(record.lastScanISO || new Date().toISOString())}`;
+      }
+    }
+
+
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function formatDateTime(iso) {
+      try {
+        return new Date(iso).toLocaleString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('statTotal').textContent = state.parcels.length;
+      const gLabel = document.getElementById('guard24hLabel');
+      if (gLabel) gLabel.textContent = `48h Guard: ${Object.keys(history24h).length}`;
+      document.getElementById('statRepeat').textContent = state.totalRepeatsBlocked;
+
+      let spx = 0, jnt = 0, pos = 0, other = 0;
+      for (const p of state.parcels) {
+        if (p.courier === 'SPXMY') spx++;
+        else if (p.courier === 'JNT') jnt++;
+        else if (p.courier === 'POSLAJU') pos++;
+        else other++;
+      }
+      document.getElementById('statSPX').textContent = spx;
+      document.getElementById('statJNT').textContent = jnt;
+      document.getElementById('statPosLaju').textContent = pos;
+      document.getElementById('statOther').textContent = other;
+
+      const audioBtn = document.getElementById('btnToggleAudio');
+      const voiceBtn = document.getElementById('btnToggleVoice');
+      document.getElementById('labelAudio').textContent = state.audioEnabled ? 'Beep: ON' : 'Beep: OFF';
+      document.getElementById('labelVoice').textContent = state.voiceEnabled ? 'Voice: ON' : 'Voice: OFF';
+      const lockSel = document.getElementById('selectScanLock');
+      const lockBar = document.getElementById('scanLockBar');
+      const lockIcon = document.getElementById('iconScanLock');
+      const curLock = state.scanLock || 'ALL';
+      if (lockSel && lockSel.value !== curLock) lockSel.value = curLock;
+      if (lockBar && lockIcon) {
+        if (curLock !== 'ALL') {
+          lockBar.className = 'flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 transition';
+          lockIcon.setAttribute('data-lucide', 'lock');
+          lockIcon.className = 'w-3 h-3 text-amber-600';
+        } else {
+          lockBar.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 transition';
+          lockIcon.setAttribute('data-lucide', 'unlock');
+          lockIcon.className = 'w-3 h-3 text-slate-400';
+        }
+      }
+      const sfx2Btn = document.getElementById('btnToggleSecondSfx');
+      const sfx2Lbl = document.getElementById('labelSecondSfx');
+      if (sfx2Btn && sfx2Lbl) {
+        sfx2Lbl.textContent = state.secondSfxEnabled ? 'SFX 2: ON' : 'SFX 2: OFF';
+        sfx2Btn.className = state.secondSfxEnabled
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition shrink-0'
+          : 'inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 transition shrink-0';
+      }
+      audioBtn.classList.toggle('opacity-60', !state.audioEnabled);
+      voiceBtn.classList.toggle('opacity-60', !state.voiceEnabled);
+
+      const searchQ = document.getElementById('inputSearch').value.trim().toUpperCase();
+      const courierF = document.getElementById('filterCourier').value;
+      const statusF = document.getElementById('filterStatus').value;
+
+      const filtered = state.parcels.filter(p => {
+        if (searchQ && !p.code.includes(searchQ)) return false;
+        if (courierF !== 'ALL' && p.courier !== courierF) return false;
+        if (statusF === 'REPEAT' && p.repeatCount === 0) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('parcelTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered.map((p, idx) => {
+          const cInfo = detectCourier(p.code);
+          const repeatBadge = p.repeatCount > 0
+            ? `<div class="inline-flex flex-col items-center gap-1">
+                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600 text-white shadow-xs">${p.repeatCount}x Repeat</span>
+                 <span class="text-[11px] text-red-700 font-bold tracking-tight whitespace-nowrap">${formatDateTime(p.lastScanISO || p.firstScanISO)}</span>
+               </div>`
+            : `<span class="text-slate-400">—</span>`;
+          return `
+            <tr class="${p.repeatCount > 0 ? 'bg-red-100/75 border-l-4 border-red-600' : 'hover:bg-slate-50'}">
+              <td class="py-2.5 px-3 font-semibold text-slate-400 tabular-nums">${filtered.length - idx}</td>
+              <td class="py-2.5 px-3 mono font-bold text-slate-900">${escapeHtml(p.code)}</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${cInfo.badgeClass}">${cInfo.label}</span>
+              </td>
+              <td class="py-2.5 px-3 text-slate-500 tabular-nums">${formatTime(p.firstScanISO)}</td>
+              <td class="py-2.5 px-3 text-center">${repeatBadge}</td>
+              <td class="py-2.5 px-3 text-right">
+                <button type="button" data-delete="${escapeHtml(p.code)}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete this parcel">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      const todayBucket = dailyLog[getLocalDateKey()] || { parcels: [] };
+      const navBadge = document.getElementById('navDashCount');
+      if (navBadge) navBadge.textContent = todayBucket.parcels.length;
+      const dashView = document.getElementById('dashboardView');
+      if (dashView && !dashView.classList.contains('hidden')) {
+        renderDashboard();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    let html5QrCode = null;
+    let isScanning = false;
+    const CAMERA_IDLE_MS = 3 * 60 * 1000;
+    let lastScanActivityTime = Date.now();
+    let cameraIdleTimer = null;
+
+    function getAllSupportedFormats() {
+      if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
+      const F = Html5QrcodeSupportedFormats;
+      if (document.getElementById('chkAllFormats')?.checked) {
+        return [
+          F.QR_CODE, F.AZTEC, F.CODABAR, F.CODE_39, F.CODE_93, F.CODE_128,
+          F.DATA_MATRIX, F.MAXICODE, F.ITF, F.EAN_13, F.EAN_8, F.PDF_417,
+          F.RSS_14, F.RSS_EXPANDED, F.UPC_A, F.UPC_E, F.UPC_EAN_EXTENSION
+        ].filter(v => v !== undefined);
+      }
+      // Fast 5-format courier preset (saves ~60-70% decoder CPU vs 17 formats)
+      return [F.QR_CODE, F.CODE_128, F.CODE_39, F.ITF, F.EAN_13].filter(v => v !== undefined);
+    }
+
+    async function startCamera() {
+      ensureAudioContext();
+      const errEl = document.getElementById('camErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (typeof Html5Qrcode === 'undefined') {
+        errEl.textContent = 'Camera scanner library failed to load. Please use a USB Scanner or Manual Input.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        if (html5QrCode && isScanning) {
+          await stopCamera();
+        }
+        if (!html5QrCode) {
+          const formats = getAllSupportedFormats();
+          html5QrCode = new Html5Qrcode('qr-reader', {
+            formatsToSupport: formats,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+            verbose: false
+          });
+        }
+
+        let cameraTarget = { facingMode: 'environment' };
+        try {
+          const devices = await Html5Qrcode.getCameras();
+          if (devices && devices.length > 0) {
+            const backCam = devices.find(d => /back|rear|environment/i.test(d.label));
+            cameraTarget = backCam ? backCam.id : devices[devices.length - 1].id;
+          }
+        } catch (camErr) {}
+
+        const resMode = document.getElementById('selectResolution')?.value || '720p';
+        const resMap = {
+          '480p': { width: { ideal: 640 }, height: { ideal: 480 } },
+          '720p': { width: { ideal: 1280 }, height: { ideal: 720 } },
+          '1080p': { width: { ideal: 1920 }, height: { ideal: 1080 } }
+        };
+
+        const baseConfig = {
+          fps: 10,
+          qrbox: (viewfinderWidth, viewfinderHeight) => ({
+            width: Math.max(180, Math.min(viewfinderWidth - 20, Math.floor(viewfinderWidth * 0.78))),
+            height: Math.max(100, Math.min(viewfinderHeight - 20, Math.floor(viewfinderHeight * 0.42)))
+          }),
+          disableFlip: true
+        };
+
+        const configWithRes = { ...baseConfig };
+        if (resMap[resMode]) {
+          configWithRes.videoConstraints = typeof cameraTarget === 'string'
+            ? { deviceId: { exact: cameraTarget }, ...resMap[resMode] }
+            : { facingMode: 'environment', ...resMap[resMode] };
+        }
+
+        try {
+          await html5QrCode.start(
+            cameraTarget,
+            configWithRes,
+            (decodedText) => {
+              processCode(decodedText, 'camera');
+            },
+            () => {}
+          );
+        } catch (resErr) {
+          // Automatic fallback to default resolution if selected resolution is unsupported
+          await html5QrCode.start(
+            { facingMode: 'environment' },
+            baseConfig,
+            (decodedText) => {
+              processCode(decodedText, 'camera');
+            },
+            () => {}
+          );
+        }
+
+        isScanning = true;
+        lastScanActivityTime = Date.now();
+        clearInterval(cameraIdleTimer);
+        cameraIdleTimer = setInterval(() => {
+          if (isScanning && (Date.now() - lastScanActivityTime) >= CAMERA_IDLE_MS) {
+            stopCamera();
+            showToast('Camera auto-paused after 3m idle to save battery');
+          }
+        }, 15000);
+        document.getElementById('camPlaceholder').classList.add('hidden');
+        document.getElementById('btnStartCam').disabled = true;
+        document.getElementById('btnStopCam').disabled = false;
+        const pill = document.getElementById('camStatePill');
+        pill.textContent = 'Camera Active';
+        pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      } catch (err) {
+        errEl.textContent = 'Unable to access camera (please allow camera permission or use OCR Photo / USB Scanner / Manual Input).';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function stopCamera() {
+      clearInterval(cameraIdleTimer);
+      cameraIdleTimer = null;
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {}
+      }
+      isScanning = false;
+      document.getElementById('camPlaceholder').classList.remove('hidden');
+      document.getElementById('btnStartCam').disabled = false;
+      document.getElementById('btnStopCam').disabled = true;
+      const pill = document.getElementById('camStatePill');
+      pill.textContent = 'Camera Off';
+      pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+    }
+
+    let pendingModalAction = null;
+    let pendingModalAltAction = null;
+
+    function openModal(title, desc, onConfirm, options = {}) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      pendingModalAction = onConfirm;
+      pendingModalAltAction = options.onAlt || null;
+
+      const confirmBtn = document.getElementById('modalConfirm');
+      confirmBtn.textContent = options.confirmLabel || 'Yes, Continue';
+
+      const altBtn = document.getElementById('modalAlt');
+      if (options.onAlt) {
+        altBtn.textContent = options.altLabel || 'Clear Day';
+        altBtn.disabled = !!options.altDisabled;
+        altBtn.classList.toggle('opacity-40', !!options.altDisabled);
+        altBtn.classList.remove('hidden');
+      } else {
+        altBtn.classList.add('hidden');
+      }
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      pendingModalAction = null;
+      pendingModalAltAction = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2500);
+    }
+
+    document.getElementById('btnStartCam').addEventListener('click', startCamera);
+    document.getElementById('btnStopCam').addEventListener('click', stopCamera);
+
+    document.getElementById('inputImageScan').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      ensureAudioContext();
+      const errEl = document.getElementById('camErrorMsg');
+      errEl.classList.add('hidden');
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode('qr-reader', { formatsToSupport: getAllSupportedFormats(), verbose: false });
+        }
+        const result = await html5QrCode.scanFile(file, false);
+        processCode(result, 'manual');
+      } catch (err) {
+        errEl.textContent = 'No barcode or QR code detected in that image.';
+        errEl.classList.remove('hidden');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('manualForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      ensureAudioContext();
+      const input = document.getElementById('inputTracking');
+      processCode(input.value, 'manual');
+      input.value = '';
+      if (document.getElementById('chkAutoFocus').checked) {
+        input.focus();
+      }
+    });
+
+    document.querySelectorAll('.btn-sample').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureAudioContext();
+        processCode(btn.getAttribute('data-sample'), 'manual');
+      });
+    });
+
+    document.getElementById('btnTestOk').addEventListener('click', () => {
+      ensureAudioContext();
+      triggerLED('new');
+      playSuccessSound();
+      setTimeout(() => speakText('New parcel, one'), state.secondSfxEnabled ? 280 : 90);
+    });
+
+    document.getElementById('btnTestRepeat').addEventListener('click', () => {
+      ensureAudioContext();
+      triggerLED('repeat');
+      playRepeatSound();
+    });
+
+    document.getElementById('btnToggleAudio').addEventListener('click', () => {
+      state.audioEnabled = !state.audioEnabled;
+      saveState();
+      renderAll();
+      if (state.audioEnabled) playSuccessSound();
+    });
+
+    document.getElementById('btnToggleVoice').addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      saveState();
+      renderAll();
+      if (state.voiceEnabled) speakText('Voice enabled');
+    });
+
+    document.getElementById('btnToggleSecondSfx').addEventListener('click', () => {
+      ensureAudioContext();
+      state.secondSfxEnabled = !state.secondSfxEnabled;
+      saveState();
+      renderAll();
+      if (state.secondSfxEnabled && state.audioEnabled) playSecondSfx();
+    });
+
+    document.getElementById('inputVolume').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      state.volume = v / 100;
+      document.getElementById('labelVolume').textContent = `${v}%`;
+      saveState();
+    });
+
+    document.getElementById('inputSearch').addEventListener('input', renderAll);
+    document.getElementById('filterCourier').addEventListener('change', renderAll);
+    document.getElementById('filterStatus').addEventListener('change', renderAll);
+
+    document.getElementById('parcelTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-delete]');
+      if (!btn) return;
+      const code = btn.getAttribute('data-delete');
+      openModal('Delete Parcel?', `Remove ${code} from this session's list?`, () => {
+        state.parcels = state.parcels.filter(p => p.code !== code);
+        saveState();
+        renderAll();
+        showToast(`${code} deleted`);
+      });
+    });
+
+    document.getElementById('btnResetSession').addEventListener('click', () => {
+      openModal('Reset Counting Session?', 'Session count will be cleared, while 48h anti-repeat protection remains active.', () => {
+        state.parcels = [];
+        state.totalRepeatsBlocked = 0;
+        resetStatusBanner();
+        saveState();
+        renderAll();
+        showToast('Session reset');
+      });
+    });
+
+    function runPickupDeleteLoader(onDone) {
+      const modal = document.getElementById('pickupLoaderModal');
+      const truck = document.getElementById('pickupTruckEl');
+      const bar = document.getElementById('pickupProgressBar');
+      if (!modal || !truck || !bar) {
+        onDone();
+        return;
+      }
+      truck.classList.remove('pickup-drive');
+      bar.classList.remove('pickup-bar-fill');
+      void truck.offsetWidth;
+      modal.classList.remove('hidden');
+      truck.classList.add('pickup-drive');
+      bar.classList.add('pickup-bar-fill');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        truck.classList.remove('pickup-drive');
+        bar.classList.remove('pickup-bar-fill');
+        onDone();
+      }, 950);
+    }
+
+    document.getElementById('btnDeleteAll').addEventListener('click', () => {
+      if (state.parcels.length === 0) {
+        showToast('No scanned parcels to delete');
+        return;
+      }
+      openModal('Delete All Scanned Parcels?', `Remove ${state.parcels.length} parcel(s) from the list? (48h anti-repeat guard remains active.)`, () => {
+        runPickupDeleteLoader(() => {
+          state.parcels = [];
+          state.totalRepeatsBlocked = 0;
+          resetStatusBanner();
+          saveState();
+          renderAll();
+          showToast('Session cleared (48h Guard active)');
+        });
+      });
+    });
+
+    document.getElementById('btnClear24h').addEventListener('click', () => {
+      const count = Object.keys(history24h).length;
+      if (count === 0) {
+        showToast('48h Guard memory is already empty');
+        return;
+      }
+      openModal('Clear 48h Anti-Repeat Memory?', `Erase all ${count} code(s) from 48-hour duplicate protection?`, () => {
+        history24h = {};
+        save24hHistory();
+        renderAll();
+        showToast('48h anti-repeat memory cleared');
+      });
+    });
+
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    document.getElementById('modalAlt').addEventListener('click', () => {
+      if (pendingModalAltAction) pendingModalAltAction();
+      closeModal();
+    });
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      if (pendingModalAction) pendingModalAction();
+      closeModal();
+    });
+
+    function getCourierBreakdown() {
+      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+      for (const p of state.parcels) {
+        counts[p.courier] = (counts[p.courier] || 0) + 1;
+      }
+      return counts;
+    }
+
+    const _loadedScripts = {};
+    function loadExternalScript(url) {
+      if (_loadedScripts[url]) return _loadedScripts[url];
+      _loadedScripts[url] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => {
+          delete _loadedScripts[url];
+          reject(new Error(`Failed to load ${url}`));
+        };
+        document.head.appendChild(s);
+      });
+      return _loadedScripts[url];
+    }
+
+    async function ensureXLSXLoaded() {
+      if (typeof XLSX !== 'undefined') return true;
+      showToast('Loading Excel module...');
+      try {
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+        return typeof XLSX !== 'undefined';
+      } catch {
+        showToast('Excel library failed to load — check internet connection');
+        return false;
+      }
+    }
+
+    async function ensurePDFLoaded() {
+      if (window.jspdf && window.jspdf.jsPDF && typeof window.jspdf.jsPDF.API?.autoTable === 'function') return true;
+      showToast('Loading PDF module...');
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          await loadExternalScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
+        }
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js');
+        return !!(window.jspdf && window.jspdf.jsPDF);
+      } catch {
+        showToast('PDF library failed to load — check internet connection');
+        return false;
+      }
+    }
+
+    document.getElementById('btnExportExcel').addEventListener('click', async (e) => {
+      if (state.parcels.length === 0) {
+        showToast('No parcels to export');
+        return;
+      }
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        if (!(await ensureXLSXLoaded())) return;
+      const c = getCourierBreakdown();
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      const summaryRows = [
+        ['Parcel Scan Report', ''],
+        ['Generated At', new Date().toLocaleString('en-US')],
+        ['Total Parcels', state.parcels.length],
+        ['', ''],
+        ['Courier Breakdown', 'Count'],
+        ['Shopee Xpress (SPXMY)', c.SPXMY],
+        ['J&T Express (JNT)', c.JNT],
+        ['Pos Laju', c.POSLAJU],
+        ['Ninja Van', c.NINJAVAN],
+        ['GDEX', c.GDEX],
+        ['General / Other', c.OTHER]
+      ];
+
+      const detailRows = [
+        ['No', 'Tracking No', 'Courier', 'Scan Time'],
+        ...state.parcels.map((p, i) => [
+          state.parcels.length - i,
+          p.code,
+          p.courierLabel || p.courier,
+          formatTime(p.firstScanISO)
+        ])
+      ];
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+      const wsDetails = XLSX.utils.aoa_to_sheet(detailRows);
+      wsSummary['!cols'] = [{ wch: 24 }, { wch: 24 }];
+      wsDetails['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+      XLSX.utils.book_append_sheet(wb, wsDetails, 'Scanned Parcels');
+      XLSX.writeFile(wb, `parcel_report_${dateStr}.xlsx`);
+      showToast('Excel (.xlsx) report downloaded');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnExportPDF').addEventListener('click', async (e) => {
+      if (state.parcels.length === 0) {
+        showToast('No parcels to export');
+        return;
+      }
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        if (!(await ensurePDFLoaded())) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const c = getCourierBreakdown();
+      const dateStr = new Date().toISOString().slice(0, 10);
+
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Parcel Scan Report', 14, 18);
+
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100);
+      doc.text(`Generated: ${new Date().toLocaleString('en-US')}`, 14, 24);
+
+      doc.setTextColor(15);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text(
+        `Total Parcels: ${state.parcels.length}`,
+        14,
+        32
+      );
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(
+        `SPXMY: ${c.SPXMY}   |   J&T: ${c.JNT}   |   Pos Laju: ${c.POSLAJU}   |   Other: ${c.NINJAVAN + c.GDEX + c.OTHER}`,
+        14,
+        38
+      );
+
+      const rows = state.parcels.map((p, i) => [
+        state.parcels.length - i,
+        p.code,
+        p.courierLabel || p.courier,
+        formatTime(p.firstScanISO)
+      ]);
+
+      doc.autoTable({
+        startY: 44,
+        head: [['#', 'Tracking No.', 'Courier', 'Scan Time']],
+        body: rows,
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
+      });
+
+      doc.save(`parcel_report_${dateStr}.pdf`);
+      showToast('PDF report downloaded');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      if (state.parcels.length === 0) {
+        showToast('No data to export');
+        return;
+      }
+      const header = ['No', 'Tracking_No', 'Courier', 'First_Scan_Time', 'Repeat_Count'];
+      const rows = state.parcels.map((p, i) => [
+        state.parcels.length - i,
+        `"${p.code}"`,
+        `"${p.courierLabel}"`,
+        `"${formatTime(p.firstScanISO)}"`,
+        p.repeatCount
+      ]);
+      const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `parcel_my_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV file downloaded');
+    });
+
+    document.getElementById('btnCopyList').addEventListener('click', async () => {
+      if (state.parcels.length === 0) {
+        showToast('No data to copy');
+        return;
+      }
+      const text = state.parcels.map((p, i) => `${state.parcels.length - i}. ${p.code} [${p.courierLabel}]`).join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('List copied to clipboard');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('List copied to clipboard');
+      }
+    });
+
+
+
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+    document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') closeSettingsModal();
+    });
+
+    document.getElementById('chkAllFormats')?.addEventListener('change', async () => {
+      const wasScanning = isScanning;
+      if (wasScanning) await stopCamera();
+      html5QrCode = null;
+      if (wasScanning) startCamera();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (isScanning) {
+          stopCamera();
+          showToast('Camera paused to save battery');
+        }
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend().catch(() => {});
+        }
+      }
+    });
+
+    function switchMainTab(tab) {
+      const isDash = tab === 'dashboard';
+      if (isDash && isScanning) {
+        stopCamera();
+      }
+      const banner = document.getElementById('statusBanner');
+      if (banner) banner.classList.remove('anim-success', 'anim-repeat');
+      document.getElementById('scannerHud').classList.toggle('hidden', isDash);
+      document.getElementById('scannerView').classList.toggle('hidden', isDash);
+      document.getElementById('dashboardView').classList.toggle('hidden', !isDash);
+
+      const btnScan = document.getElementById('btnTabScanner');
+      const btnDash = document.getElementById('btnTabDashboard');
+      if (isDash) {
+        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+        renderDashboard();
+      } else {
+        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function renderDashboard() {
+      const dateInput = document.getElementById('dashDateInput');
+      const selectedDate = dateInput.value || getLocalDateKey();
+      const bucket = dailyLog[selectedDate] || { parcels: [], repeatsBlocked: 0 };
+      const list = bucket.parcels || [];
+
+      document.getElementById('dashTotalCount').textContent = list.length;
+      document.getElementById('dashRepeatCount').textContent = bucket.repeatsBlocked || 0;
+
+      const courierMeta = [
+        { key: 'SPXMY', label: 'Shopee Xpress (SPXMY)', bar: 'bg-orange-500' },
+        { key: 'JNT', label: 'J&T Express (JNT)', bar: 'bg-red-500' },
+        { key: 'POSLAJU', label: 'Pos Laju', bar: 'bg-amber-500' },
+        { key: 'NINJAVAN', label: 'Ninja Van', bar: 'bg-rose-500' },
+        { key: 'GDEX', label: 'GDEX', bar: 'bg-blue-500' },
+        { key: 'OTHER', label: 'General / Other', bar: 'bg-slate-500' }
+      ];
+      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+      const hours = {};
+      for (const p of list) {
+        counts[p.courier] = (counts[p.courier] || 0) + 1;
+        try {
+          const hr = String(new Date(p.timeISO).getHours()).padStart(2, '0') + ':00';
+          hours[hr] = (hours[hr] || 0) + 1;
+        } catch (e) {}
+      }
+
+      const maxCourier = Math.max(1, list.length);
+      let topLabel = '—';
+      let topVal = 0;
+      courierMeta.forEach(c => {
+        if (counts[c.key] > topVal) {
+          topVal = counts[c.key];
+          topLabel = `${c.label.split(' (')[0]} (${topVal})`;
+        }
+      });
+      document.getElementById('dashTopCourier').textContent = topVal > 0 ? `Top: ${topLabel}` : '—';
+
+      document.getElementById('dashCourierBars').innerHTML = courierMeta.map(c => {
+        const val = counts[c.key] || 0;
+        const pct = list.length > 0 ? Math.round((val / maxCourier) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">${c.label}</span>
+              <span class="font-bold text-slate-900 tabular-nums">${val} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full ${c.bar} transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const hourKeys = Object.keys(hours).sort();
+      const hourlyEl = document.getElementById('dashHourlyList');
+      if (hourKeys.length === 0) {
+        hourlyEl.innerHTML = '<span class="text-[11px] text-slate-400">No hourly activity yet.</span>';
+      } else {
+        hourlyEl.innerHTML = hourKeys.map(h => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 tabular-nums">
+            <span>${h}</span>
+            <span class="px-1.5 py-0.2 rounded bg-slate-900 text-white font-bold">${hours[h]}</span>
+          </span>
+        `).join('');
+      }
+
+      const q = (document.getElementById('dashSearch').value || '').trim().toUpperCase();
+      const filtered = q ? list.filter(p => p.code.includes(q)) : list;
+      const tbody = document.getElementById('dashTableBody');
+      const empty = document.getElementById('dashEmptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map((p, idx) => {
+          const cInfo = detectCourier(p.code);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-semibold text-slate-400 tabular-nums">${filtered.length - idx}</td>
+              <td class="py-2 px-3 mono font-bold text-slate-900">${escapeHtml(p.code)}</td>
+              <td class="py-2 px-3"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${cInfo.badgeClass}">${cInfo.label}</span></td>
+              <td class="py-2 px-3 text-right text-slate-500 tabular-nums">${formatTime(p.timeISO)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    document.getElementById('btnTabScanner').addEventListener('click', () => switchMainTab('scanner'));
+    document.getElementById('btnTabDashboard').addEventListener('click', () => switchMainTab('dashboard'));
+    document.getElementById('dashDateInput').value = getLocalDateKey();
+    document.getElementById('dashDateInput').addEventListener('change', renderDashboard);
+    document.getElementById('dashSearch').addEventListener('input', renderDashboard);
+
+    document.getElementById('btnDashReset').addEventListener('click', () => {
+      const totalDays = Object.keys(dailyLog).length;
+      if (totalDays === 0) {
+        showToast('Dashboard is already empty');
+        return;
+      }
+      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
+      const bucket = dailyLog[selectedDate];
+      const hasDay = !!(bucket && (bucket.parcels.length || bucket.repeatsBlocked));
+      const dayCount = bucket ? bucket.parcels.length : 0;
+
+      openModal(
+        'Reset Dashboard',
+        `Clear only ${selectedDate} (${dayCount} parcel) or Reset Total across ${totalDays} day(s)? (48h Guard remains active.)`,
+        () => {
+          dailyLog = {};
+          saveDailyLog();
+          renderAll();
+          renderDashboard();
+          showToast('All dashboard data reset');
+        },
+        {
+          confirmLabel: 'Reset Total',
+          altLabel: 'Clear Day',
+          altDisabled: !hasDay,
+          onAlt: () => {
+            if (!hasDay) return;
+            delete dailyLog[selectedDate];
+            saveDailyLog();
+            renderAll();
+            renderDashboard();
+            showToast(`Daily log cleared for ${selectedDate}`);
+          }
+        }
+      );
+    });
+
+    document.getElementById('btnDashExcel').addEventListener('click', async (e) => {
+      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
+      const bucket = dailyLog[selectedDate] || { parcels: [], repeatsBlocked: 0 };
+      if (!bucket.parcels.length) {
+        showToast('No daily parcels to export');
+        return;
+      }
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        if (!(await ensureXLSXLoaded())) return;
+      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+      bucket.parcels.forEach(p => { counts[p.courier] = (counts[p.courier] || 0) + 1; });
+      const summaryRows = [
+        ['Daily Parcel Report', selectedDate],
+        ['Total Parcels', bucket.parcels.length],
+        ['', ''],
+        ['Courier', 'Count'],
+        ['Shopee Xpress (SPXMY)', counts.SPXMY],
+        ['J&T Express (JNT)', counts.JNT],
+        ['Pos Laju', counts.POSLAJU],
+        ['Ninja Van', counts.NINJAVAN],
+        ['GDEX', counts.GDEX],
+        ['General / Other', counts.OTHER]
+      ];
+      const detailRows = [
+        ['No', 'Tracking No', 'Courier', 'Scan Time'],
+        ...bucket.parcels.map((p, i) => [bucket.parcels.length - i, p.code, p.courierLabel || p.courier, formatTime(p.timeISO)])
+      ];
+      const wb = XLSX.utils.book_new();
+      const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
+      const wsDet = XLSX.utils.aoa_to_sheet(detailRows);
+      wsSum['!cols'] = [{ wch: 24 }, { wch: 18 }];
+      wsDet['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, 'Daily Summary');
+      XLSX.utils.book_append_sheet(wb, wsDet, 'Daily Parcels');
+      XLSX.writeFile(wb, `daily_parcel_report_${selectedDate}.xlsx`);
+      showToast('Daily Excel downloaded');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnDashPDF').addEventListener('click', async (e) => {
+      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
+      const bucket = dailyLog[selectedDate] || { parcels: [], repeatsBlocked: 0 };
+      if (!bucket.parcels.length) {
+        showToast('No daily parcels to export');
+        return;
+      }
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        if (!(await ensurePDFLoaded())) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+      bucket.parcels.forEach(p => { counts[p.courier] = (counts[p.courier] || 0) + 1; });
+
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Daily Parcel Report — ${selectedDate}`, 14, 18);
+      doc.setFontSize(10);
+      doc.text(`Total Parcels: ${bucket.parcels.length}`, 14, 27);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`SPXMY: ${counts.SPXMY}   |   J&T: ${counts.JNT}   |   Pos Laju: ${counts.POSLAJU}   |   Other: ${counts.NINJAVAN + counts.GDEX + counts.OTHER}`, 14, 33);
+
+      doc.autoTable({
+        startY: 39,
+        head: [['#', 'Tracking No.', 'Courier', 'Scan Time']],
+        body: bucket.parcels.map((p, i) => [bucket.parcels.length - i, p.code, p.courierLabel || p.courier, formatTime(p.timeISO)]),
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
+      });
+      doc.save(`daily_parcel_report_${selectedDate}.pdf`);
+      showToast('Daily PDF downloaded');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('selectScanLock').addEventListener('change', (e) => {
+      state.scanLock = e.target.value || 'ALL';
+      saveState();
+      renderAll();
+      showToast(state.scanLock === 'ALL' ? 'Scan Lock disabled (All Couriers)' : `Scan Lock active: ${getScanLockLabel(state.scanLock)} only`);
+    });
+
+    document.getElementById('inputVolume').value = Math.round(state.volume * 100);
+    document.getElementById('labelVolume').textContent = `${Math.round(state.volume * 100)}%`;
+    lucide.createIcons();
+    renderAll();
+
+
+  </script>
+</body>
+</html>

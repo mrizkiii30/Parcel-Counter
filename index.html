@@ -6,15 +6,16 @@
   <title>Universal Parcel Counter MY — Barcode &amp; QR Scanner (Anti-Repeat)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://fastly.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js"></script>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #eef2f6;
       color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
     .mono {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -25,16 +26,16 @@
     }
     @keyframes flashRepeat {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
     }
     .anim-success {
-      animation: flashSuccess 0.45s ease-out;
+      animation: flashSuccess 0.42s ease-out;
     }
     .anim-repeat {
-      animation: flashRepeat 0.38s ease-in-out;
+      animation: flashRepeat 0.36s ease-in-out;
     }
     @keyframes ledPulse {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -42,12 +43,12 @@
     }
     .led-green-on {
       background-color: #10b981 !important;
-      box-shadow: 0 0 16px 4px rgba(16, 185, 129, 0.75), inset 0 0 6px #d1fae5;
+      box-shadow: 0 0 12px 3px rgba(16, 185, 129, 0.7), inset 0 0 4px #d1fae5;
       animation: ledPulse 0.45s ease-in-out 2;
     }
     .led-red-on {
       background-color: #ef4444 !important;
-      box-shadow: 0 0 18px 5px rgba(239, 68, 68, 0.8), inset 0 0 6px #fee2e2;
+      box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.75), inset 0 0 4px #fee2e2;
       animation: ledPulse 0.35s ease-in-out 3;
     }
     @keyframes pickupDrive {
@@ -74,260 +75,263 @@
       animation: pickupBarFill 0.95s linear forwards;
     }
     #camViewport {
-      border-radius: 0.75rem;
+      border-radius: 1rem;
       overflow: hidden;
-      background: #0f172a;
+      background: #0b1120;
     }
     #camVideo {
       width: 100%;
       height: auto;
-      min-height: 220px;
-      max-height: 320px;
+      min-height: 224px;
+      max-height: 310px;
       display: block;
       object-fit: cover;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-200">
+<body class="min-h-screen flex flex-col bg-slate-200/80">
 
   <!-- Smartphone Frame Wrapper -->
-  <div id="appWrapper" class="w-full max-w-md mx-auto min-h-screen bg-slate-100 shadow-2xl flex flex-col border-x border-slate-300/70">
+  <div id="appWrapper" class="w-full max-w-md mx-auto min-h-screen bg-[#f8fafc] shadow-xl flex flex-col border-x border-slate-200/80">
 
-  <!-- Sticky Top HUD: Header + Live Count + Scan/Repeat Status -->
-  <div class="sticky top-0 z-30 shadow-md">
+  <!-- Sticky Top HUD: Clean Light Header + Segmented Switcher + KPI Strip + Status -->
+  <div class="sticky top-0 z-30 bg-white border-b border-slate-200/80 shadow-sm">
     <!-- Top Bar -->
-    <header class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center shrink-0">
+    <header class="px-3.5 pt-2.5 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0 shadow-sm">
           <i data-lucide="package-check" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-[13px] font-bold leading-tight tracking-tight truncate">Parcel Counter MY</h1>
-          <p class="text-[11px] text-slate-400 truncate">48h Anti-Repeat · Designed by RIZKI</p>
+          <h1 class="text-[14px] font-extrabold text-slate-900 leading-tight tracking-tight truncate">Parcel Counter MY</h1>
+          <p class="text-[11px] font-medium text-slate-500 truncate">48h Anti-Repeat · By RIZKI</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition" title="Settings">
-          <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-300"></i>
+        <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Settings">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-600"></i>
           <span>Settings</span>
         </button>
-        <button id="btnResetSession" type="button" class="inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-semibold bg-rose-600/90 hover:bg-rose-600 text-white transition" title="Reset Session">
+        <button id="btnResetSession" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 transition" title="Reset Session">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     </header>
 
-    <!-- Main View Switcher (Scanner vs Daily Dashboard) -->
-    <nav class="bg-slate-900/95 border-t border-slate-800 px-3 py-1.5 grid grid-cols-2 gap-1.5">
-      <button id="btnTabScanner" type="button" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
-        <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i>
-        <span>Scanner</span>
-      </button>
-      <button id="btnTabDashboard" type="button" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">
-        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-        <span>Dashboard</span>
-        <span id="navDashCount" class="px-1.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-700 text-emerald-300 tabular-nums">0</span>
-      </button>
+    <!-- Segmented Pill View Switcher -->
+    <nav class="px-3.5 pb-2.5">
+      <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button id="btnTabScanner" type="button" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+          <i data-lucide="scan-barcode" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Scanner</span>
+        </button>
+        <button id="btnTabDashboard" type="button" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          <span>Dashboard</span>
+          <span id="navDashCount" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 tabular-nums">0</span>
+        </button>
+      </div>
     </nav>
 
     <div id="scannerHud">
-    <!-- Live Count Strip (Always Visible Above Camera) -->
-    <div class="bg-slate-800 text-white px-3 py-1.5 grid grid-cols-6 gap-1 text-center border-t border-slate-700/80">
-      <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-emerald-300 uppercase">Total</p>
-        <p id="statTotal" class="text-sm sm:text-base font-extrabold text-white tabular-nums leading-tight">0</p>
+      <!-- Live Count Strip (Compact Modern Tiles) -->
+      <div class="px-3.5 pb-2 grid grid-cols-6 gap-1.5 text-center">
+        <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-extrabold text-emerald-700 uppercase tracking-wider">Total</p>
+          <p id="statTotal" class="text-sm font-extrabold text-emerald-950 tabular-nums leading-tight">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200/80 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-extrabold text-rose-700 uppercase tracking-wider">Repeat</p>
+          <p id="statRepeat" class="text-sm font-extrabold text-rose-700 tabular-nums leading-tight">0</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-bold text-orange-600 uppercase tracking-wider">SPX</p>
+          <p id="statSPX" class="text-sm font-bold text-slate-800 tabular-nums leading-tight">0</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-bold text-red-600 uppercase tracking-wider">J&amp;T</p>
+          <p id="statJNT" class="text-sm font-bold text-slate-800 tabular-nums leading-tight">0</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-bold text-amber-600 uppercase tracking-wider">Pos</p>
+          <p id="statPosLaju" class="text-sm font-bold text-slate-800 tabular-nums leading-tight">0</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl py-1 px-1">
+          <p class="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Other</p>
+          <p id="statOther" class="text-sm font-bold text-slate-800 tabular-nums leading-tight">0</p>
+        </div>
       </div>
-      <div class="bg-rose-500/15 border border-rose-500/30 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-rose-300 uppercase">Repeat</p>
-        <p id="statRepeat" class="text-sm sm:text-base font-extrabold text-rose-300 tabular-nums leading-tight">0</p>
-      </div>
-      <div class="bg-slate-900/70 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-orange-400 uppercase">SPX</p>
-        <p id="statSPX" class="text-sm sm:text-base font-bold text-white tabular-nums leading-tight">0</p>
-      </div>
-      <div class="bg-slate-900/70 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-red-400 uppercase">J&amp;T</p>
-        <p id="statJNT" class="text-sm sm:text-base font-bold text-white tabular-nums leading-tight">0</p>
-      </div>
-      <div class="bg-slate-900/70 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-amber-400 uppercase">Pos</p>
-        <p id="statPosLaju" class="text-sm sm:text-base font-bold text-white tabular-nums leading-tight">0</p>
-      </div>
-      <div class="bg-slate-900/70 rounded-lg py-1 px-1">
-        <p class="text-[10px] font-bold text-slate-400 uppercase">Other</p>
-        <p id="statOther" class="text-sm sm:text-base font-bold text-white tabular-nums leading-tight">0</p>
-      </div>
-    </div>
 
-    <!-- Live Status + LED + Date/Time Banner (Always Visible Above Camera) -->
-    <div id="statusBanner" class="bg-white border-b-2 border-slate-200 px-3 py-2 space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <!-- LED Dots -->
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900 shrink-0">
-            <span id="ledGreen" class="w-3 h-3 rounded-full bg-slate-700 border border-slate-600 inline-block" title="Success LED"></span>
-            <span id="ledRed" class="w-3 h-3 rounded-full bg-slate-700 border border-slate-600 inline-block" title="Repeat LED"></span>
+      <!-- Live Status + LED + Date/Time Banner -->
+      <div id="statusBanner" class="mx-3.5 mb-2.5 rounded-xl bg-slate-50 border border-slate-200/90 px-3 py-2 space-y-1.5 transition-colors">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <!-- LED Dots -->
+            <div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-900 shrink-0">
+              <span id="ledGreen" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block" title="Success LED"></span>
+              <span id="ledRed" class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block" title="Repeat LED"></span>
+            </div>
+            <span id="statusBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 truncate">READY TO SCAN</span>
+            <span id="statusCourier" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"></span>
           </div>
-          <span id="statusBadge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 truncate">READY TO SCAN</span>
-          <span id="statusCourier" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"></span>
         </div>
 
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <div id="statusIconWrap" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
-          <i id="statusIcon" data-lucide="scan-barcode" class="w-4 h-4"></i>
+        <div class="flex items-center gap-2.5">
+          <div id="statusIconWrap" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+            <i id="statusIcon" data-lucide="scan-barcode" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="statusTitle" class="mono text-sm font-extrabold tracking-wide text-slate-900 break-all leading-tight">Scan barcode or QR to count</p>
+            <p id="statusSub" class="text-[11px] text-slate-500 leading-tight break-words">48h duplicate guard active. Date &amp; time appear here.</p>
+          </div>
         </div>
-        <div class="min-w-0 flex-1">
-          <p id="statusTitle" class="mono text-sm sm:text-base font-extrabold tracking-wide text-slate-900 break-all leading-tight">Scan barcode or QR to count</p>
-          <p id="statusSub" class="text-[11px] text-slate-500 leading-tight break-words">48h duplicate guard active. Date &amp; time appear here.</p>
-        </div>
       </div>
-    </div>
     </div>
   </div>
 
   <!-- Main Content -->
-  <main id="scannerView" class="flex-1 px-3 py-2.5 space-y-3">
+  <main id="scannerView" class="flex-1 px-3.5 py-3 space-y-3">
 
     <!-- Single-Column Smartphone Workspace -->
     <div class="space-y-3">
 
-      <!-- Camera Scanner First -->
-      <section class="space-y-3">
-
-        <!-- Universal Camera Scanner Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <i data-lucide="camera" class="w-4 h-4 text-slate-700 shrink-0"></i>
-              <h2 class="text-[13px] font-bold text-slate-900 truncate">Camera Scanner (QR &amp; Barcode)</h2>
+      <!-- Camera Scanner Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
             </div>
-            <span id="camStatePill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Camera Off</span>
+            <h2 class="text-[13px] font-bold text-slate-900 truncate">Camera Scanner</h2>
           </div>
-
-          <!-- Scan Lock Selector (Compact) -->
-          <div id="scanLockBar" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 transition">
-            <label for="selectScanLock" class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 shrink-0">
-              <i id="iconScanLock" data-lucide="unlock" class="w-3 h-3 text-slate-400"></i>
-              <span>Scan Lock</span>
-            </label>
-            <select id="selectScanLock" class="text-[11px] font-semibold bg-white border border-slate-300 rounded-md px-2 py-0.5 text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500 max-w-[185px]">
-              <option value="ALL">All Couriers (Unlocked)</option>
-              <option value="JNT">J&amp;T / TikTok Only (JNT)</option>
-              <option value="SPXMY">Shopee Xpress Only (SPXMY)</option>
-              <option value="POSLAJU">Pos Laju Only</option>
-              <option value="NINJAVAN">Ninja Van Only</option>
-              <option value="GDEX">GDEX Only</option>
-            </select>
-          </div>
-
-          <div id="camViewport" class="relative rounded-xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center">
-            <video id="camVideo" playsinline autoplay muted class="w-full"></video>
-            <!-- Precision Scan Guide Box (86% x 46% ROI) -->
-            <div id="scanGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
-              <div class="w-[86%] h-[46%] relative rounded-lg border-2 border-emerald-400/80 shadow-[0_0_0_9999px_rgba(15,23,42,0.42)]">
-                <div class="absolute inset-x-3 top-1/2 -translate-y-1/2 h-0.5 bg-emerald-400/75 rounded-full"></div>
-              </div>
-            </div>
-            <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 text-slate-300 pointer-events-none">
-              <i data-lucide="qr-code" class="w-12 h-12 text-slate-500 mb-2"></i>
-              <p class="text-sm font-semibold text-white">Click "Start" to scan</p>
-              <p class="text-xs text-slate-400 mt-1">ZXing-WASM Engine • High-precision 1D Barcode &amp; QR</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-6 gap-2">
-            <button id="btnStartCam" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
-              <i data-lucide="video" class="w-4 h-4"></i>
-              <span>Start</span>
-            </button>
-            <button id="btnStopCam" type="button" disabled class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-500 disabled:opacity-50 enabled:bg-rose-600 enabled:hover:bg-rose-700 enabled:text-white transition">
-              <i data-lucide="video-off" class="w-4 h-4"></i>
-              <span>Stop</span>
-            </button>
-            <button id="btnTorch" type="button" disabled class="col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 enabled:hover:bg-amber-100 enabled:text-slate-700 transition" title="Toggle Flashlight / Torch">
-              <i data-lucide="flashlight" class="w-4 h-4"></i>
-            </button>
-            <label class="col-span-1 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition" title="Scan barcode/QR from an image file">
-              <i data-lucide="image-plus" class="w-4 h-4"></i>
-              <input id="inputImageScan" type="file" accept="image/*" class="hidden" />
-            </label>
-          </div>
-
-          <p id="camErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></p>
+          <span id="camStatePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Camera Off</span>
         </div>
 
-        <!-- USB / Manual Input Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-2">
-          <div class="flex items-center gap-1.5">
-            <i data-lucide="keyboard" class="w-4 h-4 text-slate-700"></i>
-            <h2 class="text-[13px] font-bold text-slate-900">USB Scanner / Manual Input</h2>
-          </div>
-
-          <form id="manualForm" class="flex gap-2">
-            <input
-              id="inputTracking"
-              type="text"
-              autocomplete="off"
-              placeholder="Scan or type tracking no..."
-              class="flex-1 mono text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 uppercase"
-            />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
-              Count
-            </button>
-          </form>
+        <!-- Scan Lock Selector (Compact Pill Bar) -->
+        <div id="scanLockBar" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 transition">
+          <label for="selectScanLock" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 shrink-0">
+            <i id="iconScanLock" data-lucide="unlock" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span>Scan Lock</span>
+          </label>
+          <select id="selectScanLock" class="text-[11px] font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[185px]">
+            <option value="ALL">All Couriers (Unlocked)</option>
+            <option value="JNT">J&amp;T / TikTok Only (JNT)</option>
+            <option value="SPXMY">Shopee Xpress Only (SPXMY)</option>
+            <option value="POSLAJU">Pos Laju Only</option>
+            <option value="NINJAVAN">Ninja Van Only</option>
+            <option value="GDEX">GDEX Only</option>
+          </select>
         </div>
 
+        <div id="camViewport" class="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[224px] flex items-center justify-center">
+          <video id="camVideo" playsinline autoplay muted class="w-full"></video>
+          <!-- Precision Scan Guide Box (86% x 46% ROI) with clean corner brackets -->
+          <div id="scanGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
+            <div class="w-[86%] h-[46%] relative rounded-xl border border-emerald-400/50 shadow-[0_0_0_9999px_rgba(11,17,32,0.45)]">
+              <span class="absolute -top-0.5 -left-0.5 w-4 h-4 border-t-2 border-l-2 border-emerald-400 rounded-tl-md"></span>
+              <span class="absolute -top-0.5 -right-0.5 w-4 h-4 border-t-2 border-r-2 border-emerald-400 rounded-tr-md"></span>
+              <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 border-b-2 border-l-2 border-emerald-400 rounded-bl-md"></span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 border-b-2 border-r-2 border-emerald-400 rounded-br-md"></span>
+              <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 h-0.5 bg-emerald-400/80 rounded-full"></div>
+            </div>
+          </div>
+          <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 text-slate-300 pointer-events-none">
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mb-2.5">
+              <i data-lucide="qr-code" class="w-6 h-6 text-emerald-400"></i>
+            </div>
+            <p class="text-sm font-bold text-white">Tap Start to Scan</p>
+            <p class="text-[11px] text-slate-400 mt-1">ZXing-WASM · 720p · 10 FPS Battery Saver</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-6 gap-2">
+          <button id="btnStartCam" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white transition shadow-sm">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>Start</span>
+          </button>
+          <button id="btnStopCam" type="button" disabled class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 disabled:opacity-60 enabled:bg-rose-600 enabled:hover:bg-rose-700 enabled:text-white transition">
+            <i data-lucide="video-off" class="w-4 h-4"></i>
+            <span>Stop</span>
+          </button>
+          <button id="btnTorch" type="button" disabled class="col-span-1 inline-flex items-center justify-center px-2 py-2.5 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 enabled:hover:bg-amber-100 enabled:text-slate-700 transition" title="Toggle Flashlight / Torch">
+            <i data-lucide="flashlight" class="w-4 h-4"></i>
+          </button>
+          <label class="col-span-1 inline-flex items-center justify-center px-2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition" title="Scan barcode/QR from an image file">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <input id="inputImageScan" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <p id="camErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+      </section>
+
+      <!-- USB / Manual Input Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 space-y-2">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5"></i>
+          </div>
+          <h2 class="text-[13px] font-bold text-slate-900">USB Scanner / Manual Input</h2>
+        </div>
+
+        <form id="manualForm" class="flex gap-2">
+          <input
+            id="inputTracking"
+            type="text"
+            autocomplete="off"
+            placeholder="Scan or type tracking no..."
+            class="flex-1 mono text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 uppercase"
+          />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
+            Count
+          </button>
+        </form>
       </section>
 
       <!-- Scanned List & Export -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-        <div class="p-4 border-b border-slate-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden">
+        <div class="p-3.5 border-b border-slate-100 space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Scanned Parcels Log</h2>
-              <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                <p class="text-xs text-slate-500">Auto courier detection</p>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  <i data-lucide="shield-check" class="w-3 h-3"></i>
-                  <span id="guard24hLabel">48h Guard: 0</span>
-                </span>
-              </div>
+              <h2 class="text-[13px] font-bold text-slate-900">Scanned Parcels Log</h2>
+              <p class="text-[11px] text-slate-500">Auto courier detection</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btnCopyList" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy</span>
-              </button>
-              <button id="btnExportCSV" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                <span>CSV</span>
-              </button>
-              <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-                <i data-lucide="table" class="w-3.5 h-3.5"></i>
-                <span>Excel</span>
-              </button>
-              <button id="btnExportPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                <span>PDF</span>
-              </button>
-              <button id="btnDeleteAll" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                <span>Delete All</span>
-              </button>
-            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0">
+              <i data-lucide="shield-check" class="w-3 h-3"></i>
+              <span id="guard24hLabel">48h Guard: 0</span>
+            </span>
           </div>
 
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnCopyList" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy</span>
+            </button>
+            <button id="btnExportCSV" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
+            <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i>
+              <span>Excel</span>
+            </button>
+            <button id="btnExportPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>PDF</span>
+            </button>
+            <button id="btnDeleteAll" type="button" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Delete All</span>
+            </button>
+          </div>
 
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <div class="relative flex-1">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="inputSearch" type="text" placeholder="Search tracking no..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-2 gap-2">
+            <div class="relative col-span-2">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="inputSearch" type="text" placeholder="Search tracking no..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <select id="filterCourier" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+            <select id="filterCourier" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">All Couriers</option>
               <option value="SPXMY">SPXMY (Shopee Express)</option>
               <option value="JNT">J&amp;T Express (JNT)</option>
@@ -336,7 +340,7 @@
               <option value="GDEX">GDEX</option>
               <option value="OTHER">General / Other</option>
             </select>
-            <select id="filterStatus" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+            <select id="filterStatus" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">All Statuses</option>
               <option value="REPEAT">Repeated Only</option>
             </select>
@@ -345,23 +349,25 @@
 
         <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
           <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 sticky top-0 z-10 border-b border-slate-200">
+            <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 sticky top-0 z-10 border-b border-slate-200">
               <tr>
                 <th class="py-2.5 px-3 w-10">#</th>
                 <th class="py-2.5 px-3">Tracking No. / Code</th>
                 <th class="py-2.5 px-3">Courier</th>
                 <th class="py-2.5 px-3">Time</th>
                 <th class="py-2.5 px-3 text-center">Repeat</th>
-                <th class="py-2.5 px-3 text-right w-12">Delete</th>
+                <th class="py-2.5 px-3 text-right w-12">Del</th>
               </tr>
             </thead>
             <tbody id="parcelTableBody" class="divide-y divide-slate-100 text-xs">
             </tbody>
           </table>
           <div id="emptyState" class="py-12 px-4 text-center text-slate-400">
-            <i data-lucide="package-open" class="w-10 h-10 mx-auto mb-2 text-slate-300"></i>
-            <p class="text-sm font-semibold text-slate-600">No parcels scanned yet</p>
-            <p class="text-xs text-slate-400 mt-1">Use the camera, scan image, USB scanner, or quick test buttons above.</p>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="package-open" class="w-6 h-6 text-slate-400"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">No parcels scanned yet</p>
+            <p class="text-xs text-slate-400 mt-1">Start camera, upload image, or use USB/manual input above.</p>
           </div>
         </div>
       </section>
@@ -370,63 +376,69 @@
   </main>
 
   <!-- Separate Daily Dashboard View -->
-  <section id="dashboardView" class="hidden flex-1 px-3 py-3 space-y-3">
+  <section id="dashboardView" class="hidden flex-1 px-3.5 py-3 space-y-3">
     <!-- Date & Summary Header -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h2 class="text-sm font-bold text-slate-900">Daily Parcel Dashboard</h2>
-          <p class="text-xs text-slate-500">All parcels recorded in 1 day (stays saved after session reset)</p>
+          <h2 class="text-sm font-extrabold text-slate-900">Daily Parcel Dashboard</h2>
+          <p class="text-[11px] text-slate-500">Saved daily log (persists after session reset)</p>
         </div>
-        <input id="dashDateInput" type="date" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 shrink-0" />
+        <input id="dashDateInput" type="date" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 shrink-0" />
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Parcels (Day)</p>
-          <p id="dashTotalCount" class="text-2xl font-extrabold text-emerald-900 tabular-nums mt-0.5">0</p>
+        <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200/80 p-3.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Total Parcels</p>
+            <i data-lucide="package-check" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p id="dashTotalCount" class="text-2xl font-extrabold text-emerald-950 tabular-nums mt-1">0</p>
         </div>
-        <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Repeats Blocked (Day)</p>
-          <p id="dashRepeatCount" class="text-2xl font-extrabold text-rose-900 tabular-nums mt-0.5">0</p>
+        <div class="rounded-2xl bg-rose-50/90 border border-rose-200/80 p-3.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Repeats Blocked</p>
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <p id="dashRepeatCount" class="text-2xl font-extrabold text-rose-950 tabular-nums mt-1">0</p>
         </div>
       </div>
     </div>
 
     <!-- Courier Breakdown -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2.5">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Courier Breakdown</h3>
+        <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Courier Breakdown</h3>
         <span id="dashTopCourier" class="text-[11px] font-semibold text-slate-500">—</span>
       </div>
-      <div id="dashCourierBars" class="space-y-2"></div>
+      <div id="dashCourierBars" class="space-y-2.5"></div>
     </div>
 
     <!-- Hourly Activity -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
-      <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Hourly Scan Activity</h3>
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 space-y-2">
+      <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Hourly Scan Activity</h3>
       <div id="dashHourlyList" class="flex flex-wrap gap-1.5"></div>
     </div>
 
     <!-- Daily Log Table & Export -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3.5 border-b border-slate-200 space-y-2.5">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="p-3.5 border-b border-slate-100 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Daily Scan Log</h3>
-          <div class="flex items-center gap-1.5">
-            <button id="btnDashExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Daily Scan Log</h3>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnDashExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
               <i data-lucide="table" class="w-3.5 h-3.5"></i>
               <span>Excel</span>
             </button>
-            <button id="btnDashPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            <button id="btnDashPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
               <span>PDF</span>
             </button>
-            <button id="btnDashWA" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-green-600 hover:bg-green-700 text-white transition" title="Share daily summary to WhatsApp">
+            <button id="btnDashWA" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-green-600 hover:bg-green-700 text-white transition" title="Share daily summary to WhatsApp">
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               <span>WhatsApp</span>
             </button>
-            <button id="btnDashReset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition" title="Clear Day or Reset Total">
+            <button id="btnDashReset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition" title="Clear Day or Reset Total">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>Reset</span>
             </button>
@@ -434,13 +446,13 @@
         </div>
         <div class="relative">
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="dashSearch" type="text" placeholder="Search tracking no. in this day..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="dashSearch" type="text" placeholder="Search tracking no. in this day..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
       <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
         <table class="w-full text-left border-collapse">
-          <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 sticky top-0 z-10 border-b border-slate-200">
+          <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 sticky top-0 z-10 border-b border-slate-200">
             <tr>
               <th class="py-2 px-3 w-8">#</th>
               <th class="py-2 px-3">Tracking No.</th>
@@ -458,8 +470,8 @@
     </div>
   </section>
 
-  <footer class="px-3 py-3 text-center text-xs text-slate-500 border-t border-slate-200 bg-white/70 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-    <span>Designed by <span class="font-bold text-slate-800">RIZKI</span> · Universal Parcel Counter MY</span>
+  <footer class="px-3.5 py-3 text-center text-[11px] text-slate-500 border-t border-slate-200/80 bg-white flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+    <span>Designed by <span class="font-bold text-slate-800">RIZKI</span> · Parcel Counter MY</span>
     <span>·</span>
     <a href="https://github.com/bakwan477/Parcel-Tracking-Count-/issues/new" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-slate-900 underline">
       <i data-lucide="bug" class="w-3 h-3"></i>
@@ -470,14 +482,19 @@
   </div>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2">
-          <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
-          <h3 class="text-sm font-bold">Scanner Settings</h3>
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Scanner Settings</h3>
+            <p class="text-[11px] text-slate-500">Audio, camera &amp; verification</p>
+          </div>
         </div>
-        <button id="btnCloseSettings" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <button id="btnCloseSettings" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -485,43 +502,43 @@
       <div class="overflow-y-auto p-4 space-y-4 text-xs">
         <!-- Audio & SFX -->
         <div class="space-y-2.5">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Audio &amp; SFX</h4>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Audio &amp; SFX</h4>
           <div class="grid grid-cols-2 gap-2">
-            <button id="btnToggleAudio" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
+            <button id="btnToggleAudio" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
               <i id="iconAudio" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
               <span id="labelAudio">Beep: ON</span>
             </button>
-            <button id="btnToggleVoice" type="button" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-900 text-white border border-slate-800 transition">
+            <button id="btnToggleVoice" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">
               <i id="iconVoice" data-lucide="mic" class="w-3.5 h-3.5 text-sky-400"></i>
               <span id="labelVoice">Voice: ON</span>
             </button>
           </div>
-          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-            <span class="font-semibold text-slate-600 shrink-0">Volume:</span>
+          <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2.5">
+            <span class="font-bold text-slate-600 shrink-0">Volume</span>
             <input id="inputVolume" type="range" min="0" max="100" value="100" class="flex-1 accent-emerald-600 h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
-            <span id="labelVolume" class="font-bold text-slate-800 w-9 text-right tabular-nums shrink-0">100%</span>
+            <span id="labelVolume" class="font-extrabold text-slate-800 w-9 text-right tabular-nums shrink-0">100%</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="btnTestOk" type="button" class="px-3 py-2 rounded-xl font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">Test Beep + Voice</button>
-            <button id="btnTestRepeat" type="button" class="px-3 py-2 rounded-xl font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Test Repeat Alert</button>
+            <button id="btnTestOk" type="button" class="px-3 py-2 rounded-xl font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 transition">Test Beep + Voice</button>
+            <button id="btnTestRepeat" type="button" class="px-3 py-2 rounded-xl font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/80 transition">Test Repeat Alert</button>
           </div>
         </div>
 
         <!-- 48h Anti-Repeat Guard -->
-        <div class="pt-3 border-t border-slate-200 space-y-2">
+        <div class="pt-3 border-t border-slate-100 space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">48h Anti-Repeat Guard</h4>
-            <button id="btnClear24h" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">Clear 48h Memory</button>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">48h Anti-Repeat Guard</h4>
+            <button id="btnClear24h" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/80 transition">Clear 48h Memory</button>
           </div>
         </div>
 
         <!-- Camera & Scanner Options -->
-        <div class="pt-3 border-t border-slate-200 space-y-2.5">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Camera &amp; Verification</h4>
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Camera &amp; Verification</h4>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="selectResolution" class="block text-[11px] font-semibold text-slate-600 mb-1">Camera Resolution</label>
-              <select id="selectResolution" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
+              <label for="selectResolution" class="block text-[11px] font-bold text-slate-600 mb-1">Camera Resolution</label>
+              <select id="selectResolution" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700">
                 <option value="auto">Auto</option>
                 <option value="720p" selected>HD 720p (Default)</option>
                 <option value="480p">SD 480p</option>
@@ -529,8 +546,8 @@
               </select>
             </div>
             <div>
-              <label for="selectCooldown" class="block text-[11px] font-semibold text-slate-600 mb-1">Same-Code Delay</label>
-              <select id="selectCooldown" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
+              <label for="selectCooldown" class="block text-[11px] font-bold text-slate-600 mb-1">Same-Code Delay</label>
+              <select id="selectCooldown" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700">
                 <option value="1500">1.5s</option>
                 <option value="2500" selected>2.5s</option>
                 <option value="0">0s</option>
@@ -538,19 +555,19 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-3 pt-1">
-            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer">
               <input id="chkMinLength" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <span>Strict Length</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer">
               <input id="chkTwoFrame" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <span>2x Verify</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer">
               <input id="chkAutoFocus" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <span>USB Auto-focus</span>
             </label>
-            <label class="inline-flex items-center gap-1.5 text-slate-700 font-medium cursor-pointer" title="Default uses 5 fast courier formats (QR, Code128, Code39, ITF, EAN13) to save battery">
+            <label class="inline-flex items-center gap-1.5 text-slate-700 font-semibold cursor-pointer" title="Default uses 5 fast courier formats (QR, Code128, Code39, ITF, EAN13) to save battery">
               <input id="chkAllFormats" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
               <span>All 17 Formats</span>
             </label>
@@ -558,8 +575,8 @@
         </div>
 
         <!-- Report Issue / GitHub -->
-        <div class="pt-3 border-t border-slate-200 space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Feedback &amp; Support</h4>
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Feedback &amp; Support</h4>
           <a href="https://github.com/bakwan477/Parcel-Tracking-Count-/issues/new" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
             <i data-lucide="bug" class="w-4 h-4 text-amber-400"></i>
             <span>Report Any Issue on GitHub</span>
@@ -568,8 +585,8 @@
         </div>
 
         <!-- Quick Test Sample Barcodes -->
-        <div class="pt-3 border-t border-slate-200 space-y-2">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Test Samples</h4>
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Quick Test Samples</h4>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-sample="SPXMY06626629639C" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition mono">SPXMY06626629639C</button>
             <button type="button" data-sample="MY268365641789Y" class="btn-sample px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition mono">MY268365641789Y</button>
@@ -584,16 +601,16 @@
   </div>
 
   <!-- WhatsApp Summary Share Modal -->
-  <div id="waShareModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
+  <div id="waShareModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
             <i data-lucide="message-circle" class="w-4 h-4"></i>
           </div>
           <h3 class="text-sm font-extrabold text-slate-900">Share Summary to WhatsApp</h3>
         </div>
-        <button id="btnCloseWaModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+        <button id="btnCloseWaModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -601,7 +618,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label for="waCourierSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Courier Filter</label>
-            <select id="waCourierSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800">
+            <select id="waCourierSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800">
               <option value="ALL">All Couriers</option>
               <option value="SPXMY">Shopee Xpress (SPXMY)</option>
               <option value="JNT">J&amp;T Express (JNT)</option>
@@ -613,7 +630,7 @@
           </div>
           <div>
             <label for="waStatusSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Status / Remarks</label>
-            <select id="waStatusSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800">
+            <select id="waStatusSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800">
               <option value="Counted">Counted</option>
               <option value="Drop Off">Drop Off</option>
               <option value="Picked Up">Picked Up</option>
@@ -624,11 +641,11 @@
         </div>
         <div>
           <label for="waNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Note / Hub (Optional)</label>
-          <input id="waNoteInput" type="text" maxlength="50" placeholder="e.g. Hub Shah Alam" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500" />
+          <input id="waNoteInput" type="text" maxlength="50" placeholder="e.g. Hub Shah Alam" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500" />
         </div>
         <div>
           <label for="waPreviewText" class="block text-[11px] font-bold text-slate-600 mb-1">Message Preview (No Tracking Numbers)</label>
-          <textarea id="waPreviewText" rows="7" readonly class="w-full mono text-[11px] p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none"></textarea>
+          <textarea id="waPreviewText" rows="7" readonly class="w-full mono text-[11px] p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button id="btnWaCopyText" type="button" class="px-3 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Copy Text</button>
@@ -642,11 +659,11 @@
   </div>
 
   <!-- Export Courier Selection Modal (Excel & PDF) -->
-  <div id="exportOptionsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+  <div id="exportOptionsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <i data-lucide="file-down" class="w-4 h-4"></i>
           </div>
           <div>
@@ -654,14 +671,14 @@
             <p id="exportModalSub" class="text-[11px] text-slate-500">Select courier to export</p>
           </div>
         </div>
-        <button id="btnCloseExportModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+        <button id="btnCloseExportModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div class="p-4 space-y-3 text-xs">
         <div>
           <label for="exportCourierSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Courier Filter</label>
-          <select id="exportCourierSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800">
+          <select id="exportCourierSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800">
             <option value="ALL">All Couriers</option>
             <option value="SPXMY">Shopee Xpress (SPXMY)</option>
             <option value="JNT">J&amp;T Express (JNT)</option>
@@ -671,8 +688,8 @@
             <option value="OTHER">General / Other</option>
           </select>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between">
-          <span class="text-slate-500 font-medium">Matching Parcels:</span>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2.5 flex items-center justify-between">
+          <span class="text-slate-500 font-semibold">Matching Parcels:</span>
           <span id="exportCountPreview" class="font-extrabold text-slate-900 tabular-nums">0</span>
         </div>
         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -707,28 +724,19 @@
   <div id="pickupLoaderModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl text-center space-y-3 overflow-hidden">
       <div class="relative h-14 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-end px-3 pb-2">
-        <!-- Road dashed line -->
         <div class="absolute inset-x-0 bottom-2 border-b-2 border-dashed border-slate-300"></div>
-        <!-- Animated Courier Box Truck SVG -->
         <div id="pickupTruckEl" class="relative z-10 inline-flex items-center">
           <svg class="w-20 h-10 pickup-bounce" viewBox="0 0 88 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Cargo Box Body (Courier Box Truck) -->
             <rect x="4" y="6" width="48" height="26" rx="3" fill="#0F172A"/>
-            <!-- Courier Side Stripe & Parcel Emblem -->
             <rect x="4" y="24" width="48" height="4" fill="#10B981"/>
             <rect x="11" y="11" width="12" height="10" rx="1.5" fill="#F59E0B"/>
             <path d="M11 14.5H23M17 11V14.5" stroke="#78350F" stroke-width="1.3"/>
             <rect x="27" y="13" width="18" height="2.2" rx="1" fill="#94A3B8"/>
             <rect x="27" y="17.5" width="12" height="2.2" rx="1" fill="#64748B"/>
-            <!-- Truck Cab -->
             <path d="M54 12H67.5C70 12 72.2 13.4 73.5 15.8L77.5 22.5H81C82.7 22.5 84 23.8 84 25.5V31C84 32.1 83.1 33 82 33H54V12Z" fill="#1E293B"/>
-            <!-- Cab Windshield -->
             <path d="M57 14.5H66.8C68.4 14.5 69.8 15.4 70.6 16.9L73.5 22H57V14.5Z" fill="#38BDF8"/>
-            <!-- Chassis Connector & Bumper -->
             <rect x="4" y="31" width="80" height="3" rx="1.5" fill="#334155"/>
-            <!-- Headlight -->
             <rect x="80.5" y="25" width="3.5" height="4" rx="1" fill="#FDE047"/>
-            <!-- Wheels -->
             <circle cx="21" cy="36" r="6.5" fill="#334155" stroke="#0F172A" stroke-width="2"/>
             <circle cx="21" cy="36" r="2.5" fill="#E2E8F0"/>
             <circle cx="68" cy="36" r="6.5" fill="#334155" stroke="#0F172A" stroke-width="2"/>
@@ -747,7 +755,6 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
-
   <script>
     const STORAGE_KEY = 'parcel_counter_my_en_v1';
     const DAILY_LOG_KEY = 'parcel_daily_dashboard_v1';
@@ -1251,10 +1258,10 @@
       if (!banner) return;
 
       clearTimeout(banner._animTimer);
-      banner.className = 'bg-white border-b-2 border-slate-200 px-3 py-2 space-y-1.5';
-      iconWrap.className = 'w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0';
+      banner.className = 'mx-3.5 mb-2.5 rounded-xl bg-slate-50 border border-slate-200/90 px-3 py-2 space-y-1.5 transition-colors';
+      iconWrap.className = 'w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 flex items-center justify-center shrink-0';
       iconWrap.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M12 8v8"/><path d="M17 8v8"/></svg>';
-      badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 truncate';
+      badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 truncate';
       badge.textContent = 'READY TO SCAN';
       courierEl.classList.add('hidden');
       courierEl.textContent = '';
@@ -1287,7 +1294,7 @@
       const title = document.getElementById('statusTitle');
       const sub = document.getElementById('statusSub');
 
-      banner.classList.remove('anim-success', 'anim-repeat', 'border-slate-200', 'border-emerald-400', 'border-red-700', 'bg-white', 'bg-emerald-50', 'bg-red-600');
+      banner.classList.remove('anim-success', 'anim-repeat', 'border-slate-200/90', 'border-slate-200', 'border-emerald-400', 'border-red-700', 'bg-slate-50', 'bg-white', 'bg-emerald-50', 'bg-red-600');
       void banner.offsetWidth;
       clearTimeout(banner._animTimer);
       banner._animTimer = setTimeout(() => {
@@ -1386,11 +1393,11 @@
       if (lockSel && lockSel.value !== curLock) lockSel.value = curLock;
       if (lockBar && lockIcon) {
         if (curLock !== 'ALL') {
-          lockBar.className = 'flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-lg px-2 py-1 transition';
+          lockBar.className = 'flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 transition';
           lockIcon.setAttribute('data-lucide', 'lock');
           lockIcon.className = 'w-3 h-3 text-amber-600';
         } else {
-          lockBar.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 transition';
+          lockBar.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 transition';
           lockIcon.setAttribute('data-lucide', 'unlock');
           lockIcon.className = 'w-3 h-3 text-slate-400';
         }
@@ -1628,7 +1635,7 @@
         document.getElementById('btnStopCam').disabled = false;
         const pill = document.getElementById('camStatePill');
         pill.textContent = 'Camera Active';
-        pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
 
         lastDecodeTick = 0;
         isDecodingFrame = false;
@@ -1671,7 +1678,7 @@
       document.getElementById('btnStopCam').disabled = true;
       const pill = document.getElementById('camStatePill');
       pill.textContent = 'Camera Off';
-      pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
     }
 
     let pendingModalAction = null;
@@ -2218,12 +2225,12 @@
       const btnScan = document.getElementById('btnTabScanner');
       const btnDash = document.getElementById('btnTabDashboard');
       if (isDash) {
-        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
-        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition';
         renderDashboard();
       } else {
-        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
-        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+        btnScan.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        btnDash.className = 'inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition';
       }
     }
 

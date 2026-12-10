@@ -67,10 +67,7 @@ Includes **Scan Lock** to restrict scanning to a single courier when sorting spe
 ---
 
 ## 🚀 Usage / Deployment
-1. Download `parcel_counter.html` and rename it to `index.html`.
-2. Push `index.html` to your GitHub repository.
-3. Enable **GitHub Pages** (`Settings` → `Pages` → Deploy from `main` branch).
-4. Open the GitHub Pages URL on your mobile browser, allow camera permission, and start scanning.
+1. Visit this link https://mrizkiii30.github.io/Parcel-Tracking-Count-/ and enjoy this tool 🔫 
 
 ---
 

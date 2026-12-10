@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://fastly.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js"></script>
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -73,18 +73,17 @@
     .pickup-bar-fill {
       animation: pickupBarFill 0.95s linear forwards;
     }
-    #qr-reader {
-      border: none !important;
+    #camViewport {
       border-radius: 0.75rem;
       overflow: hidden;
       background: #0f172a;
     }
-    #qr-reader video {
-      width: 100% !important;
-      height: auto !important;
+    #camVideo {
+      width: 100%;
+      height: auto;
       min-height: 220px;
-      display: block !important;
-      border-radius: 0.75rem;
+      max-height: 320px;
+      display: block;
       object-fit: cover;
     }
   </style>
@@ -224,16 +223,22 @@
             </select>
           </div>
 
-          <div class="relative rounded-xl overflow-hidden bg-slate-900 min-h-[200px] flex items-center justify-center">
-            <div id="qr-reader" class="w-full"></div>
+          <div id="camViewport" class="relative rounded-xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center">
+            <video id="camVideo" playsinline autoplay muted class="w-full"></video>
+            <!-- Precision Scan Guide Box (86% x 46% ROI) -->
+            <div id="scanGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
+              <div class="w-[86%] h-[46%] relative rounded-lg border-2 border-emerald-400/80 shadow-[0_0_0_9999px_rgba(15,23,42,0.42)]">
+                <div class="absolute inset-x-3 top-1/2 -translate-y-1/2 h-0.5 bg-emerald-400/75 rounded-full"></div>
+              </div>
+            </div>
             <div id="camPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 text-slate-300 pointer-events-none">
               <i data-lucide="qr-code" class="w-12 h-12 text-slate-500 mb-2"></i>
-              <p class="text-sm font-semibold text-white">Click "Start Camera" to scan</p>
-              <p class="text-xs text-slate-400 mt-1">Supports all QR &amp; Barcode formats (Code 128, EAN, PDF417, DataMatrix, etc.)</p>
+              <p class="text-sm font-semibold text-white">Click "Start" to scan</p>
+              <p class="text-xs text-slate-400 mt-1">ZXing-WASM Engine • High-precision 1D Barcode &amp; QR</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-5 gap-2">
+          <div class="grid grid-cols-6 gap-2">
             <button id="btnStartCam" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
               <i data-lucide="video" class="w-4 h-4"></i>
               <span>Start</span>
@@ -242,7 +247,10 @@
               <i data-lucide="video-off" class="w-4 h-4"></i>
               <span>Stop</span>
             </button>
-            <label class="col-span-1 inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition" title="Scan barcode/QR from an image file">
+            <button id="btnTorch" type="button" disabled class="col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 enabled:hover:bg-amber-100 enabled:text-slate-700 transition" title="Toggle Flashlight / Torch">
+              <i data-lucide="flashlight" class="w-4 h-4"></i>
+            </button>
+            <label class="col-span-1 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition" title="Scan barcode/QR from an image file">
               <i data-lucide="image-plus" class="w-4 h-4"></i>
               <input id="inputImageScan" type="file" accept="image/*" class="hidden" />
             </label>
@@ -515,8 +523,8 @@
               <label for="selectResolution" class="block text-[11px] font-semibold text-slate-600 mb-1">Camera Resolution</label>
               <select id="selectResolution" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700">
                 <option value="auto">Auto</option>
-                <option value="480p" selected>SD 480p (Cool / Default)</option>
-                <option value="720p">HD 720p (Sharp 1D)</option>
+                <option value="720p" selected>HD 720p (Default)</option>
+                <option value="480p">SD 480p</option>
                 <option value="1080p">FHD 1080p</option>
               </select>
             </div>
@@ -604,9 +612,19 @@
             </select>
           </div>
           <div>
-            <label for="waNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Note / Hub (Optional)</label>
-            <input id="waNoteInput" type="text" maxlength="50" placeholder="e.g. Hub Shah Alam" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500" />
+            <label for="waStatusSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Status / Remarks</label>
+            <select id="waStatusSelect" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800">
+              <option value="Counted">Counted</option>
+              <option value="Drop Off">Drop Off</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="Pending">Pending</option>
+              <option value="NONE">None (Hide)</option>
+            </select>
           </div>
+        </div>
+        <div>
+          <label for="waNoteInput" class="block text-[11px] font-bold text-slate-600 mb-1">Note / Hub (Optional)</label>
+          <input id="waNoteInput" type="text" maxlength="50" placeholder="e.g. Hub Shah Alam" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500" />
         </div>
         <div>
           <label for="waPreviewText" class="block text-[11px] font-bold text-slate-600 mb-1">Message Preview (No Tracking Numbers)</label>
@@ -618,6 +636,48 @@
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Open WhatsApp</span>
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Courier Selection Modal (Excel & PDF) -->
+  <div id="exportOptionsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="exportModalTitle" class="text-sm font-extrabold text-slate-900">Export Report</h3>
+            <p id="exportModalSub" class="text-[11px] text-slate-500">Select courier to export</p>
+          </div>
+        </div>
+        <button id="btnCloseExportModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label for="exportCourierSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Courier Filter</label>
+          <select id="exportCourierSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800">
+            <option value="ALL">All Couriers</option>
+            <option value="SPXMY">Shopee Xpress (SPXMY)</option>
+            <option value="JNT">J&amp;T Express (JNT)</option>
+            <option value="POSLAJU">Pos Laju</option>
+            <option value="NINJAVAN">Ninja Van</option>
+            <option value="GDEX">GDEX</option>
+            <option value="OTHER">General / Other</option>
+          </select>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between">
+          <span class="text-slate-500 font-medium">Matching Parcels:</span>
+          <span id="exportCountPreview" class="font-extrabold text-slate-900 tabular-nums">0</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnCancelExport" type="button" class="px-3 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Cancel</button>
+          <button id="btnConfirmExport" type="button" class="px-3 py-2.5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white transition">Download</button>
         </div>
       </div>
     </div>
@@ -884,28 +944,43 @@
       return audioCtx;
     }
 
+    function triggerPremiumTone(ctx, dest, freq, startTime, dur, peak, type = 'triangle') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peak, startTime + 0.006);
+      gain.gain.setValueAtTime(peak, startTime + Math.max(0.01, dur - 0.016));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.015);
+    }
+
     async function playSuccessSound() {
       if (!state.audioEnabled) return;
       const ctx = await ensureAudioContext();
       if (ctx) {
         const now = ctx.currentTime + 0.015;
-        const dur = 0.11;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        // Clean sine wave prevents speaker clipping/crackling on smartphones
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(2400, now);
+        // DynamicsCompressor boosts perceived loudness cleanly without smartphone speaker clipping
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-12, now);
+        comp.knee.setValueAtTime(10, now);
+        comp.ratio.setValueAtTime(6, now);
+        comp.attack.setValueAtTime(0.002, now);
+        comp.release.setValueAtTime(0.08, now);
+        comp.connect(ctx.destination);
 
-        const peak = Math.max(0.05, Math.min(0.65, state.volume * 0.55));
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peak, now + 0.01);
-        gain.gain.setValueAtTime(peak, now + dur - 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.015);
+        const vol = Math.max(0.08, Math.min(1.0, state.volume));
+        const p1 = Math.min(0.95, vol * 0.92);
+        const p2 = Math.min(0.95, vol * 0.95);
+        // Premium dual-tone Zebra/Honeywell-style chime (2500 Hz -> 3350 Hz)
+        triggerPremiumTone(ctx, comp, 2500, now, 0.048, p1, 'triangle');
+        triggerPremiumTone(ctx, comp, 3350, now + 0.052, 0.082, p2, 'sine');
       }
     }
 
@@ -921,7 +996,7 @@
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(2800, now);
 
-      const peak = Math.max(0.05, Math.min(0.7, state.volume * 0.6));
+      const peak = Math.max(0.08, Math.min(0.92, state.volume * 0.85));
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(peak, now + 0.008);
       gain.gain.setValueAtTime(peak, now + duration - 0.012);
@@ -1381,24 +1456,99 @@
       return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    let html5QrCode = null;
+    let barcodeDetector = null;
+    let camStream = null;
+    let camTrack = null;
+    let torchOn = false;
+    let scanRafId = null;
+    let lastDecodeTick = 0;
+    let isDecodingFrame = false;
+    let scanCanvas = null;
+    let scanCtx = null;
     let isScanning = false;
     const CAMERA_IDLE_MS = 80 * 1000;
     let lastScanActivityTime = Date.now();
     let cameraIdleTimer = null;
 
-    function getAllSupportedFormats() {
-      if (typeof Html5QrcodeSupportedFormats === 'undefined') return undefined;
-      const F = Html5QrcodeSupportedFormats;
+    function getDetectorFormats() {
       if (document.getElementById('chkAllFormats')?.checked) {
         return [
-          F.QR_CODE, F.AZTEC, F.CODABAR, F.CODE_39, F.CODE_93, F.CODE_128,
-          F.DATA_MATRIX, F.MAXICODE, F.ITF, F.EAN_13, F.EAN_8, F.PDF_417,
-          F.RSS_14, F.RSS_EXPANDED, F.UPC_A, F.UPC_E, F.UPC_EAN_EXTENSION
-        ].filter(v => v !== undefined);
+          'qr_code', 'code_128', 'code_39', 'code_93', 'codabar',
+          'itf', 'ean_13', 'ean_8', 'upc_a', 'upc_e',
+          'data_matrix', 'aztec', 'pdf417'
+        ];
       }
-      // Fast 5-format courier preset (saves ~60-70% decoder CPU vs 17 formats)
-      return [F.QR_CODE, F.CODE_128, F.CODE_39, F.ITF, F.EAN_13].filter(v => v !== undefined);
+      return ['qr_code', 'code_128', 'code_39', 'itf', 'ean_13'];
+    }
+
+    function getBarcodeDetectorInstance() {
+      const DetectorClass = window.BarcodeDetectionAPI?.BarcodeDetector || window.BarcodeDetector;
+      if (!DetectorClass) return null;
+      if (!barcodeDetector) {
+        barcodeDetector = new DetectorClass({ formats: getDetectorFormats() });
+      }
+      return barcodeDetector;
+    }
+
+    function pickBestDetectedCode(barcodes) {
+      if (!barcodes || !barcodes.length) return null;
+      if (barcodes.length === 1) return barcodes[0].rawValue;
+      const lock = state.scanLock || 'ALL';
+      let fallbackValid = null;
+      for (const b of barcodes) {
+        const raw = (b.rawValue || '').trim();
+        if (!raw) continue;
+        const extracted = extractTrackingCode(raw);
+        if (!extracted) continue;
+        const courier = detectCourier(extracted);
+        if (lock !== 'ALL' && courier.key === lock) return raw;
+        if (courier.key !== 'OTHER' && !fallbackValid) fallbackValid = raw;
+      }
+      return fallbackValid || barcodes[0].rawValue;
+    }
+
+    async function scanVideoLoop(ts) {
+      if (!isScanning) return;
+      scanRafId = requestAnimationFrame(scanVideoLoop);
+
+      // Optimal 10 fps detection cadence (100ms) without stacking async detect() calls
+      if (isDecodingFrame || (ts - lastDecodeTick) < 100) return;
+      const video = document.getElementById('camVideo');
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+      const detector = getBarcodeDetectorInstance();
+      if (!detector) return;
+
+      lastDecodeTick = ts;
+      isDecodingFrame = true;
+      try {
+        // Crop center ROI (86% x 46%) for sharper 1D barcode reading & lower noise
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const cropW = Math.max(160, Math.floor(vw * 0.86));
+        const cropH = Math.max(100, Math.floor(vh * 0.46));
+        const sx = Math.floor((vw - cropW) / 2);
+        const sy = Math.floor((vh - cropH) / 2);
+
+        if (!scanCanvas) {
+          scanCanvas = document.createElement('canvas');
+          scanCtx = scanCanvas.getContext('2d', { willReadFrequently: false });
+        }
+        if (scanCanvas.width !== cropW || scanCanvas.height !== cropH) {
+          scanCanvas.width = cropW;
+          scanCanvas.height = cropH;
+        }
+        scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+
+        const barcodes = await detector.detect(scanCanvas);
+        if (isScanning && barcodes && barcodes.length > 0) {
+          const best = pickBestDetectedCode(barcodes);
+          if (best) processCode(best, 'camera');
+        }
+      } catch (e) {
+      } finally {
+        isDecodingFrame = false;
+      }
     }
 
     async function startCamera() {
@@ -1406,76 +1556,60 @@
       const errEl = document.getElementById('camErrorMsg');
       errEl.classList.add('hidden');
 
-      if (typeof Html5Qrcode === 'undefined') {
-        errEl.textContent = 'Camera scanner library failed to load. Please use a USB Scanner or Manual Input.';
+      const detector = getBarcodeDetectorInstance();
+      if (!detector) {
+        errEl.textContent = 'BarcodeDetector engine failed to load. Please check your internet connection or use USB / Manual Input.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errEl.textContent = 'Camera API is unavailable on this browser (HTTPS required).';
         errEl.classList.remove('hidden');
         return;
       }
 
       try {
-        if (html5QrCode && isScanning) {
-          await stopCamera();
-        }
-        if (!html5QrCode) {
-          const formats = getAllSupportedFormats();
-          html5QrCode = new Html5Qrcode('qr-reader', {
-            formatsToSupport: formats,
-            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-            verbose: false
-          });
-        }
+        if (isScanning) await stopCamera();
 
-        let cameraTarget = { facingMode: 'environment' };
-        try {
-          const devices = await Html5Qrcode.getCameras();
-          if (devices && devices.length > 0) {
-            const backCam = devices.find(d => /back|rear|environment/i.test(d.label));
-            cameraTarget = backCam ? backCam.id : devices[devices.length - 1].id;
-          }
-        } catch (camErr) {}
-
-        const resMode = document.getElementById('selectResolution')?.value || '480p';
+        const resMode = document.getElementById('selectResolution')?.value || '720p';
         const resMap = {
           '480p': { width: { ideal: 640 }, height: { ideal: 480 } },
           '720p': { width: { ideal: 1280 }, height: { ideal: 720 } },
           '1080p': { width: { ideal: 1920 }, height: { ideal: 1080 } }
         };
-        const fpsCap = { frameRate: { ideal: 15, max: 20 } };
 
-        const baseConfig = {
-          fps: 10,
-          qrbox: (viewfinderWidth, viewfinderHeight) => ({
-            width: Math.max(200, Math.min(viewfinderWidth - 16, Math.floor(viewfinderWidth * 0.84))),
-            height: Math.max(104, Math.min(viewfinderHeight - 20, Math.floor(viewfinderHeight * 0.42)))
-          }),
-          disableFlip: true
+        const videoConstraints = {
+          facingMode: { ideal: 'environment' },
+          ...(resMap[resMode] || {})
         };
 
-        const configWithRes = { ...baseConfig };
-        const resConstraint = resMap[resMode] || {};
-        configWithRes.videoConstraints = typeof cameraTarget === 'string'
-          ? { deviceId: { exact: cameraTarget }, ...fpsCap, ...resConstraint }
-          : { facingMode: 'environment', ...fpsCap, ...resConstraint };
-
         try {
-          await html5QrCode.start(
-            cameraTarget,
-            configWithRes,
-            (decodedText) => {
-              processCode(decodedText, 'camera');
-            },
-            () => {}
-          );
+          camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
         } catch (resErr) {
-          // Automatic fallback to default resolution if selected resolution is unsupported
-          await html5QrCode.start(
-            { facingMode: 'environment' },
-            baseConfig,
-            (decodedText) => {
-              processCode(decodedText, 'camera');
-            },
-            () => {}
-          );
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        }
+
+        const video = document.getElementById('camVideo');
+        video.srcObject = camStream;
+        await video.play();
+
+        camTrack = camStream.getVideoTracks()[0] || null;
+        torchOn = false;
+        const torchBtn = document.getElementById('btnTorch');
+        if (camTrack && typeof camTrack.getCapabilities === 'function') {
+          const caps = camTrack.getCapabilities();
+          // Enable continuous autofocus if supported for sharp 1D barcodes
+          if (caps.focusMode && caps.focusMode.includes('continuous')) {
+            camTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+          }
+          if (torchBtn) {
+            torchBtn.disabled = !caps.torch;
+            torchBtn.className = caps.torch
+              ? 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 transition'
+              : 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 opacity-50 transition';
+          }
+        } else if (torchBtn) {
+          torchBtn.disabled = true;
         }
 
         isScanning = true;
@@ -1487,28 +1621,52 @@
             showToast('Camera auto-paused after 80s idle to save battery');
           }
         }, 15000);
+
         document.getElementById('camPlaceholder').classList.add('hidden');
+        document.getElementById('scanGuideOverlay')?.classList.remove('hidden');
         document.getElementById('btnStartCam').disabled = true;
         document.getElementById('btnStopCam').disabled = false;
         const pill = document.getElementById('camStatePill');
         pill.textContent = 'Camera Active';
         pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+
+        lastDecodeTick = 0;
+        isDecodingFrame = false;
+        scanRafId = requestAnimationFrame(scanVideoLoop);
       } catch (err) {
-        errEl.textContent = 'Unable to access camera (please allow camera permission or use OCR Photo / USB Scanner / Manual Input).';
+        errEl.textContent = 'Unable to access camera (please allow camera permission or use Image Scan / USB / Manual Input).';
         errEl.classList.remove('hidden');
       }
     }
 
     async function stopCamera() {
+      isScanning = false;
+      if (scanRafId) {
+        cancelAnimationFrame(scanRafId);
+        scanRafId = null;
+      }
       clearInterval(cameraIdleTimer);
       cameraIdleTimer = null;
-      if (html5QrCode && isScanning) {
-        try {
-          await html5QrCode.stop();
-        } catch (e) {}
+
+      if (camTrack && torchOn) {
+        try { await camTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
       }
-      isScanning = false;
+      torchOn = false;
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      camTrack = null;
+      const video = document.getElementById('camVideo');
+      if (video) video.srcObject = null;
+
+      const torchBtn = document.getElementById('btnTorch');
+      if (torchBtn) {
+        torchBtn.disabled = true;
+        torchBtn.className = 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 transition';
+      }
       document.getElementById('camPlaceholder').classList.remove('hidden');
+      document.getElementById('scanGuideOverlay')?.classList.add('hidden');
       document.getElementById('btnStartCam').disabled = false;
       document.getElementById('btnStopCam').disabled = true;
       const pill = document.getElementById('camStatePill');
@@ -1557,6 +1715,21 @@
     document.getElementById('btnStartCam').addEventListener('click', startCamera);
     document.getElementById('btnStopCam').addEventListener('click', stopCamera);
 
+    document.getElementById('btnTorch').addEventListener('click', async () => {
+      if (!camTrack || !isScanning) return;
+      torchOn = !torchOn;
+      try {
+        await camTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+        const torchBtn = document.getElementById('btnTorch');
+        torchBtn.className = torchOn
+          ? 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-amber-500 text-white shadow-sm transition'
+          : 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 transition';
+      } catch (e) {
+        torchOn = false;
+        showToast('Torch not supported on this device');
+      }
+    });
+
     document.getElementById('inputImageScan').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1564,11 +1737,12 @@
       const errEl = document.getElementById('camErrorMsg');
       errEl.classList.add('hidden');
       try {
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode('qr-reader', { formatsToSupport: getAllSupportedFormats(), verbose: false });
-        }
-        const result = await html5QrCode.scanFile(file, false);
-        processCode(result, 'manual');
+        const detector = getBarcodeDetectorInstance();
+        if (!detector) throw new Error('Engine not ready');
+        const barcodes = await detector.detect(file);
+        const best = pickBestDetectedCode(barcodes);
+        if (!best) throw new Error('No code found');
+        processCode(best, 'manual');
       } catch (err) {
         errEl.textContent = 'No barcode or QR code detected in that image.';
         errEl.classList.remove('hidden');
@@ -1771,119 +1945,183 @@
       }
     }
 
-    document.getElementById('btnExportExcel').addEventListener('click', async (e) => {
-      if (state.parcels.length === 0) {
+    const exportModal = document.getElementById('exportOptionsModal');
+    const exportCourierSelect = document.getElementById('exportCourierSelect');
+    const exportCountPreview = document.getElementById('exportCountPreview');
+    const btnConfirmExport = document.getElementById('btnConfirmExport');
+    let exportCtx = { source: 'session', format: 'excel' }; // source: 'session'|'dashboard', format: 'excel'|'pdf'
+
+    function getExportRecords() {
+      const courier = exportCourierSelect?.value || 'ALL';
+      let rawList = [];
+      let dateStr = getLocalDateKey();
+
+      if (exportCtx.source === 'dashboard') {
+        dateStr = document.getElementById('dashDateInput')?.value || getLocalDateKey();
+        const bucket = dailyLog[dateStr] || { parcels: [] };
+        rawList = (bucket.parcels || []).map(p => ({
+          code: p.code,
+          courier: p.courier || 'OTHER',
+          courierLabel: p.courierLabel || p.courier || 'OTHER',
+          timeISO: p.timeISO
+        }));
+      } else {
+        rawList = (state.parcels || []).map(p => ({
+          code: p.code,
+          courier: p.courier || 'OTHER',
+          courierLabel: p.courierLabel || p.courier || 'OTHER',
+          timeISO: p.firstScanISO
+        }));
+      }
+
+      const filtered = courier === 'ALL' ? rawList : rawList.filter(p => p.courier === courier);
+      return { filtered, courier, dateStr };
+    }
+
+    function updateExportPreview() {
+      const { filtered } = getExportRecords();
+      if (exportCountPreview) exportCountPreview.textContent = filtered.length;
+      if (btnConfirmExport) btnConfirmExport.disabled = filtered.length === 0;
+    }
+
+    function openExportModal(source, format) {
+      if (source === 'session' && state.parcels.length === 0) {
         showToast('No parcels to export');
         return;
       }
-      const btn = e.currentTarget;
-      if (btn.disabled) return;
-      btn.disabled = true;
+      if (source === 'dashboard') {
+        const selectedDate = document.getElementById('dashDateInput')?.value || getLocalDateKey();
+        const bucket = dailyLog[selectedDate] || { parcels: [] };
+        if (!bucket.parcels.length) {
+          showToast('No daily parcels to export');
+          return;
+        }
+      }
+
+      exportCtx = { source, format };
+      const titleEl = document.getElementById('exportModalTitle');
+      const subEl = document.getElementById('exportModalSub');
+      if (titleEl) titleEl.textContent = format === 'excel' ? 'Export Excel (.xlsx)' : 'Export PDF Report';
+      if (subEl) {
+        subEl.textContent = source === 'dashboard'
+          ? `Daily Dashboard — ${document.getElementById('dashDateInput')?.value || getLocalDateKey()}`
+          : 'Current Scanner Session';
+      }
+
+      if (source === 'session') {
+        const activeFilter = document.getElementById('filterCourier')?.value;
+        const lock = state.scanLock;
+        if (activeFilter && activeFilter !== 'ALL') exportCourierSelect.value = activeFilter;
+        else if (lock && lock !== 'ALL') exportCourierSelect.value = lock;
+        else exportCourierSelect.value = 'ALL';
+      } else {
+        exportCourierSelect.value = 'ALL';
+      }
+
+      updateExportPreview();
+      exportModal?.classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      exportModal?.classList.add('hidden');
+    }
+
+    document.getElementById('btnCloseExportModal')?.addEventListener('click', closeExportModal);
+    document.getElementById('btnCancelExport')?.addEventListener('click', closeExportModal);
+    exportModal?.addEventListener('click', (e) => { if (e.target.id === 'exportOptionsModal') closeExportModal(); });
+    exportCourierSelect?.addEventListener('change', updateExportPreview);
+
+    btnConfirmExport?.addEventListener('click', async () => {
+      const { filtered, courier, dateStr } = getExportRecords();
+      if (!filtered.length) return showToast('No matching parcels to export');
+      if (btnConfirmExport.disabled) return;
+      btnConfirmExport.disabled = true;
+
+      const courierSuffix = courier === 'ALL' ? '' : `_${courier}`;
+      const prefix = exportCtx.source === 'dashboard' ? 'daily_parcel_report' : 'parcel_report';
+      const reportTitle = exportCtx.source === 'dashboard'
+        ? `Daily Parcel Report — ${dateStr}${courier !== 'ALL' ? ' (' + courier + ')' : ''}`
+        : `Parcel Scan Report${courier !== 'ALL' ? ' (' + courier + ')' : ''}`;
+
+      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
+      filtered.forEach(p => { counts[p.courier] = (counts[p.courier] || 0) + 1; });
+
       try {
-        if (!(await ensureXLSXLoaded())) return;
-      const c = getCourierBreakdown();
-      const dateStr = new Date().toISOString().slice(0, 10);
+        if (exportCtx.format === 'excel') {
+          if (!(await ensureXLSXLoaded())) return;
+          const summaryRows = [
+            [reportTitle, ''],
+            ['Generated At', new Date().toLocaleString('en-US')],
+            ['Courier Filter', courier === 'ALL' ? 'All Couriers' : courier],
+            ['Total Parcels', filtered.length],
+            ['', ''],
+            ['Courier Breakdown', 'Count'],
+            ['Shopee Xpress (SPXMY)', counts.SPXMY],
+            ['J&T Express (JNT)', counts.JNT],
+            ['Pos Laju', counts.POSLAJU],
+            ['Ninja Van', counts.NINJAVAN],
+            ['GDEX', counts.GDEX],
+            ['General / Other', counts.OTHER]
+          ];
+          const detailRows = [
+            ['No', 'Tracking No', 'Courier', 'Scan Time'],
+            ...filtered.map((p, i) => [filtered.length - i, p.code, p.courierLabel, formatTime(p.timeISO)])
+          ];
+          const wb = XLSX.utils.book_new();
+          const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+          const wsDetails = XLSX.utils.aoa_to_sheet(detailRows);
+          wsSummary['!cols'] = [{ wch: 26 }, { wch: 24 }];
+          wsDetails['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 16 }, { wch: 16 }];
+          XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+          XLSX.utils.book_append_sheet(wb, wsDetails, 'Scanned Parcels');
+          XLSX.writeFile(wb, `${prefix}${courierSuffix}_${dateStr}.xlsx`);
+          closeExportModal();
+          showToast('Excel (.xlsx) report downloaded');
+        } else {
+          if (!(await ensurePDFLoaded())) return;
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          doc.setFontSize(16);
+          doc.setFont('helvetica', 'bold');
+          doc.text(reportTitle, 14, 18);
 
-      const summaryRows = [
-        ['Parcel Scan Report', ''],
-        ['Generated At', new Date().toLocaleString('en-US')],
-        ['Total Parcels', state.parcels.length],
-        ['', ''],
-        ['Courier Breakdown', 'Count'],
-        ['Shopee Xpress (SPXMY)', c.SPXMY],
-        ['J&T Express (JNT)', c.JNT],
-        ['Pos Laju', c.POSLAJU],
-        ['Ninja Van', c.NINJAVAN],
-        ['GDEX', c.GDEX],
-        ['General / Other', c.OTHER]
-      ];
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(100);
+          doc.text(`Generated: ${new Date().toLocaleString('en-US')}`, 14, 24);
 
-      const detailRows = [
-        ['No', 'Tracking No', 'Courier', 'Scan Time'],
-        ...state.parcels.map((p, i) => [
-          state.parcels.length - i,
-          p.code,
-          p.courierLabel || p.courier,
-          formatTime(p.firstScanISO)
-        ])
-      ];
+          doc.setTextColor(15);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`Total Parcels: ${filtered.length}`, 14, 32);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.text(
+            `SPXMY: ${counts.SPXMY}   |   J&T: ${counts.JNT}   |   Pos Laju: ${counts.POSLAJU}   |   Other: ${counts.NINJAVAN + counts.GDEX + counts.OTHER}`,
+            14,
+            38
+          );
 
-      const wb = XLSX.utils.book_new();
-      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-      const wsDetails = XLSX.utils.aoa_to_sheet(detailRows);
-      wsSummary['!cols'] = [{ wch: 24 }, { wch: 24 }];
-      wsDetails['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 16 }, { wch: 16 }];
-      XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
-      XLSX.utils.book_append_sheet(wb, wsDetails, 'Scanned Parcels');
-      XLSX.writeFile(wb, `parcel_report_${dateStr}.xlsx`);
-      showToast('Excel (.xlsx) report downloaded');
+          doc.autoTable({
+            startY: 44,
+            head: [['#', 'Tracking No.', 'Courier', 'Scan Time']],
+            body: filtered.map((p, i) => [filtered.length - i, p.code, p.courierLabel, formatTime(p.timeISO)]),
+            styles: { fontSize: 8.5, cellPadding: 2.5 },
+            headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [248, 250, 252] }
+          });
+
+          doc.save(`${prefix}${courierSuffix}_${dateStr}.pdf`);
+          closeExportModal();
+          showToast('PDF report downloaded');
+        }
       } finally {
-        btn.disabled = false;
+        btnConfirmExport.disabled = false;
       }
     });
 
-    document.getElementById('btnExportPDF').addEventListener('click', async (e) => {
-      if (state.parcels.length === 0) {
-        showToast('No parcels to export');
-        return;
-      }
-      const btn = e.currentTarget;
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        if (!(await ensurePDFLoaded())) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const c = getCourierBreakdown();
-      const dateStr = new Date().toISOString().slice(0, 10);
-
-      doc.setFontSize(16);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Parcel Scan Report', 14, 18);
-
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(100);
-      doc.text(`Generated: ${new Date().toLocaleString('en-US')}`, 14, 24);
-
-      doc.setTextColor(15);
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'bold');
-      doc.text(
-        `Total Parcels: ${state.parcels.length}`,
-        14,
-        32
-      );
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.text(
-        `SPXMY: ${c.SPXMY}   |   J&T: ${c.JNT}   |   Pos Laju: ${c.POSLAJU}   |   Other: ${c.NINJAVAN + c.GDEX + c.OTHER}`,
-        14,
-        38
-      );
-
-      const rows = state.parcels.map((p, i) => [
-        state.parcels.length - i,
-        p.code,
-        p.courierLabel || p.courier,
-        formatTime(p.firstScanISO)
-      ]);
-
-      doc.autoTable({
-        startY: 44,
-        head: [['#', 'Tracking No.', 'Courier', 'Scan Time']],
-        body: rows,
-        styles: { fontSize: 8.5, cellPadding: 2.5 },
-        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [248, 250, 252] }
-      });
-
-      doc.save(`parcel_report_${dateStr}.pdf`);
-      showToast('PDF report downloaded');
-      } finally {
-        btn.disabled = false;
-      }
-    });
+    document.getElementById('btnExportExcel').addEventListener('click', () => openExportModal('session', 'excel'));
+    document.getElementById('btnExportPDF').addEventListener('click', () => openExportModal('session', 'pdf'));
 
     document.getElementById('btnExportCSV').addEventListener('click', () => {
       if (state.parcels.length === 0) {
@@ -1950,7 +2188,7 @@
     document.getElementById('chkAllFormats')?.addEventListener('change', async () => {
       const wasScanning = isScanning;
       if (wasScanning) await stopCamera();
-      html5QrCode = null;
+      barcodeDetector = null;
       if (wasScanning) startCamera();
     });
 
@@ -2123,90 +2361,8 @@
       );
     });
 
-    document.getElementById('btnDashExcel').addEventListener('click', async (e) => {
-      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
-      const bucket = dailyLog[selectedDate] || { parcels: [], repeatsBlocked: 0 };
-      if (!bucket.parcels.length) {
-        showToast('No daily parcels to export');
-        return;
-      }
-      const btn = e.currentTarget;
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        if (!(await ensureXLSXLoaded())) return;
-      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
-      bucket.parcels.forEach(p => { counts[p.courier] = (counts[p.courier] || 0) + 1; });
-      const summaryRows = [
-        ['Daily Parcel Report', selectedDate],
-        ['Total Parcels', bucket.parcels.length],
-        ['', ''],
-        ['Courier', 'Count'],
-        ['Shopee Xpress (SPXMY)', counts.SPXMY],
-        ['J&T Express (JNT)', counts.JNT],
-        ['Pos Laju', counts.POSLAJU],
-        ['Ninja Van', counts.NINJAVAN],
-        ['GDEX', counts.GDEX],
-        ['General / Other', counts.OTHER]
-      ];
-      const detailRows = [
-        ['No', 'Tracking No', 'Courier', 'Scan Time'],
-        ...bucket.parcels.map((p, i) => [bucket.parcels.length - i, p.code, p.courierLabel || p.courier, formatTime(p.timeISO)])
-      ];
-      const wb = XLSX.utils.book_new();
-      const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
-      const wsDet = XLSX.utils.aoa_to_sheet(detailRows);
-      wsSum['!cols'] = [{ wch: 24 }, { wch: 18 }];
-      wsDet['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 16 }, { wch: 16 }];
-      XLSX.utils.book_append_sheet(wb, wsSum, 'Daily Summary');
-      XLSX.utils.book_append_sheet(wb, wsDet, 'Daily Parcels');
-      XLSX.writeFile(wb, `daily_parcel_report_${selectedDate}.xlsx`);
-      showToast('Daily Excel downloaded');
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById('btnDashPDF').addEventListener('click', async (e) => {
-      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
-      const bucket = dailyLog[selectedDate] || { parcels: [], repeatsBlocked: 0 };
-      if (!bucket.parcels.length) {
-        showToast('No daily parcels to export');
-        return;
-      }
-      const btn = e.currentTarget;
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        if (!(await ensurePDFLoaded())) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const counts = { SPXMY: 0, JNT: 0, POSLAJU: 0, NINJAVAN: 0, GDEX: 0, OTHER: 0 };
-      bucket.parcels.forEach(p => { counts[p.courier] = (counts[p.courier] || 0) + 1; });
-
-      doc.setFontSize(16);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`Daily Parcel Report — ${selectedDate}`, 14, 18);
-      doc.setFontSize(10);
-      doc.text(`Total Parcels: ${bucket.parcels.length}`, 14, 27);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.text(`SPXMY: ${counts.SPXMY}   |   J&T: ${counts.JNT}   |   Pos Laju: ${counts.POSLAJU}   |   Other: ${counts.NINJAVAN + counts.GDEX + counts.OTHER}`, 14, 33);
-
-      doc.autoTable({
-        startY: 39,
-        head: [['#', 'Tracking No.', 'Courier', 'Scan Time']],
-        body: bucket.parcels.map((p, i) => [bucket.parcels.length - i, p.code, p.courierLabel || p.courier, formatTime(p.timeISO)]),
-        styles: { fontSize: 8.5, cellPadding: 2.5 },
-        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [248, 250, 252] }
-      });
-      doc.save(`daily_parcel_report_${selectedDate}.pdf`);
-      showToast('Daily PDF downloaded');
-      } finally {
-        btn.disabled = false;
-      }
-    });
+    document.getElementById('btnDashExcel').addEventListener('click', () => openExportModal('dashboard', 'excel'));
+    document.getElementById('btnDashPDF').addEventListener('click', () => openExportModal('dashboard', 'pdf'));
 
     document.getElementById('selectScanLock').addEventListener('change', (e) => {
       state.scanLock = e.target.value || 'ALL';
@@ -2216,19 +2372,24 @@
     });
 
     const WA_NOTE_KEY = 'parcel_wa_note_v1';
+    const WA_STATUS_KEY = 'parcel_wa_status_v1';
     let waSourceMode = 'session'; // 'session' | 'dashboard'
     const waModal = document.getElementById('waShareModal');
     const waCourierSelect = document.getElementById('waCourierSelect');
+    const waStatusSelect = document.getElementById('waStatusSelect');
     const waNoteInput = document.getElementById('waNoteInput');
     const waPreviewText = document.getElementById('waPreviewText');
 
     try {
       const savedNote = localStorage.getItem(WA_NOTE_KEY);
       if (savedNote && waNoteInput) waNoteInput.value = savedNote;
+      const savedStatus = localStorage.getItem(WA_STATUS_KEY);
+      if (savedStatus && waStatusSelect) waStatusSelect.value = savedStatus;
     } catch (e) {}
 
     function buildWhatsAppSummary() {
       const filter = waCourierSelect?.value || 'ALL';
+      const statusVal = waStatusSelect?.value || 'Counted';
       const note = (waNoteInput?.value || '').trim();
       const courierNames = {
         SPXMY: 'Shopee Xpress (SPXMY)',
@@ -2274,6 +2435,9 @@
       if (note) lines.push(`Location / Note: ${note}`);
       lines.push(`Date: ${dateLabel}`);
       lines.push(`Time Range: ${timeRange}`);
+      if (statusVal && statusVal !== 'NONE') {
+        lines.push(`Status: *${statusVal}*`);
+      }
 
       if (filter !== 'ALL') {
         lines.push(`Courier: *${courierNames[filter] || filter}*`);
@@ -2320,6 +2484,10 @@
     });
 
     waCourierSelect?.addEventListener('change', buildWhatsAppSummary);
+    waStatusSelect?.addEventListener('change', () => {
+      try { localStorage.setItem(WA_STATUS_KEY, waStatusSelect.value); } catch (e) {}
+      buildWhatsAppSummary();
+    });
     waNoteInput?.addEventListener('input', () => {
       try { localStorage.setItem(WA_NOTE_KEY, waNoteInput.value.trim()); } catch (e) {}
       buildWhatsAppSummary();

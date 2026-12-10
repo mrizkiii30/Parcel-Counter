@@ -1,12 +1,10 @@
 # 📦 Parcel Counter MY
 
-\<p align="center">   \<img src="./banner.png" alt="Parcel Counter MY Banner" width="100%"> \</p>
+\<p align="center">   \<img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png" alt="Parcel Counter MY Banner" width="100%"> \</p>
 
 \<h3 align="center">Smart Parcel Scanner & Counter for Malaysia\</h3>
 
 \<p align="center">   A lightweight, mobile-first parcel scanning solution designed for fast, accurate, and efficient warehouse operations. \</p>
-
-https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png
 
 ---
 

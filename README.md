@@ -6,7 +6,7 @@
 
 \<p align="center">   A lightweight, mobile-first parcel scanning solution designed for fast, accurate, and efficient warehouse operations. \</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Platform-Web-blue?style=flat-square](https://img.shields.io/badge/Platform-Web-blue?style=flat-square)" alt="Platform">   \<img src="[https://img.shields.io/badge/JavaScript-Vanilla-yellow?style=flat-square&logo=javascript](https://img.shields.io/badge/JavaScript-Vanilla-yellow?style=flat-square\&logo=javascript)" alt="JavaScript">   \<img src="[https://img.shields.io/badge/License-MPL--2.0-green?style=flat-square](https://img.shields.io/badge/License-MPL--2.0-green?style=flat-square)" alt="License"> \</p>
+https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png
 
 ---
 

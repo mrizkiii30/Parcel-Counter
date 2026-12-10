@@ -1,8 +1,10 @@
 # 📦 Parcel Counter MY — Barcode & QR Scanner (Anti-Repeat)
-<div align="center"><img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png" alt="Parcel Counter MY — smartphone parcel barcode scanning" width="100%">
-  
+
+&lt;!-- Paste or keep your existing banner / screenshot images below --&gt;
+
 A lightweight, mobile-first **Parcel Counter & Anti-Repeat Scanner** web app built as a single standalone `index.html` file for fast warehouse, hub, and courier drop-off operations in Malaysia.
 
+🔗 **Live App (GitHub Pages):** https://www.google.com/search?q=https://mrizkiii30.github.io/Parcel-Tracking-Count-/
 
 ---
 
@@ -65,7 +67,10 @@ Includes **Scan Lock** to restrict scanning to a single courier when sorting spe
 ---
 
 ## 🚀 Usage / Deployment
-1. Visit this link https://mrizkiii30.github.io/Parcel-Tracking-Count-/ and enjoy this tool 🔫 
+1. Download `parcel_counter.html` and rename it to `index.html`.
+2. Push `index.html` to your GitHub repository.
+3. Enable **GitHub Pages** (`Settings` → `Pages` → Deploy from `main` branch).
+4. Open the GitHub Pages URL on your mobile browser, allow camera permission, and start scanning.
 
 ---
 

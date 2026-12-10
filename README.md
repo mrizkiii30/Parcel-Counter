@@ -62,4 +62,9 @@ Includes **Scan Lock** to restrict scanning to a single courier when sorting spe
 
 ## 🛠️ Tech Stack
 
-* **HTML5 + Vanilla JavaScript** (Single-file architecture
+* **HTML5 + Vanilla JavaScript** (Single-file architecture, zero build step)
+* [**Sec-ant/barcode-detector**](https://github.com/Sec-ant/barcode-detector) **v3** (`zxing-wasm` WebAssembly)
+* **Tailwind CSS** (`3.4.17`) & **Lucide Icons** (`0.460.0`)
+* **SheetJS (`xlsx@0.18.5`)** & **jsPDF (`2.5.2`) + AutoTable (`3.8.4`)** *(lazy-loaded only on export)*
+* **Web Audio API** & **Web Speech API**
+* **100% Local `localStorage`** (No backend, no external database required)

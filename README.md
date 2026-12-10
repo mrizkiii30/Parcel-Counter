@@ -1,6 +1,6 @@
 # 📦 Parcel Counter MY — Barcode & QR Scanner (Anti-Repeat)
 
-&lt;!-- Paste or keep your existing banner / screenshot images below --&gt;
+&lt;!-- https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png --&gt;
 
 A lightweight, mobile-first **Parcel Counter & Anti-Repeat Scanner** web app built as a single standalone `index.html` file for fast warehouse, hub, and courier drop-off operations in Malaysia.
 

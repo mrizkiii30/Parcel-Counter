@@ -1194,8 +1194,9 @@
           return;
         }
 
-        // 4. 2-Frame consensus verify to prevent single-frame partial/misread errors
-        if (document.getElementById('chkTwoFrame')?.checked) {
+        // 4. Smart 2-Frame consensus: known valid couriers count on 1st frame for instant 1D speed;
+        //    only unrecognised OTHER codes require 2-frame verification
+        if (document.getElementById('chkTwoFrame')?.checked && courier.key === 'OTHER') {
           if (code !== pendingFrameCode || (now - pendingFrameTime) > 1200) {
             pendingFrameCode = code;
             pendingFrameTime = now;
@@ -1205,8 +1206,8 @@
           pendingFrameTime = 0;
         }
 
-        // 5. Prevent double-reading two different barcodes/QRs on the same label within 800ms
-        if (code !== lastCameraCode && (now - lastAnyCameraTime) < 800) {
+        // 5. Prevent double-reading two different barcodes/QRs on the same label within 450ms
+        if (code !== lastCameraCode && (now - lastAnyCameraTime) < 450) {
           return;
         }
         lastCameraCode = code;
@@ -1237,11 +1238,10 @@
         save24hHistory();
         saveState();
         recordDailyParcel(record);
-        renderAll();
-
         playSuccessSound();
-        setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), 90);
         showStatusBanner('new', record, courier);
+        setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), 90);
+        renderAll();
       } else if (existingIndex !== -1) {
         const existing = state.parcels[existingIndex];
         existing.repeatCount += 1;
@@ -1567,16 +1567,21 @@
         const sx = Math.floor((vw - cropW) / 2);
         const sy = Math.floor((vh - cropH) / 2);
 
+        // Cap canvas width at 960px so zxing-wasm decodes 1D barcodes faster without losing bar sharpness
+        const scale = cropW > 960 ? (960 / cropW) : 1;
+        const dstW = Math.round(cropW * scale);
+        const dstH = Math.round(cropH * scale);
+
         if (!scanCanvas) {
           scanCanvas = document.createElement('canvas');
           scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
           scanCtx.imageSmoothingEnabled = false;
         }
-        if (scanCanvas.width !== cropW || scanCanvas.height !== cropH) {
-          scanCanvas.width = cropW;
-          scanCanvas.height = cropH;
+        if (scanCanvas.width !== dstW || scanCanvas.height !== dstH) {
+          scanCanvas.width = dstW;
+          scanCanvas.height = dstH;
         }
-        scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+        scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, dstW, dstH);
 
         const barcodes = await detector.detect(scanCanvas);
         if (isScanning && barcodes && barcodes.length > 0) {

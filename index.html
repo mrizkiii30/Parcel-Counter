@@ -951,110 +951,73 @@
       return audioCtx;
     }
 
-    function triggerModernGlassNote(ctx, dest, freq, startTime, dur, peak) {
-      // Modern silky glass-marimba chime: warm sine core + octave shimmer + crisp transient
-      const oscCore = ctx.createOscillator();
-      const oscOver = ctx.createOscillator();
-      const gCore = ctx.createGain();
-      const gOver = ctx.createGain();
+    function triggerIndustrialBeep(ctx, dest, freq, startTime, dur, peak) {
+      // Authentic Zebra / Honeywell / Symbol handheld barcode scanner piezo tone:
+      // Steady fixed frequency, instant attack, flat sustain, clean cutoff (zero pitch-slide)
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
 
-      oscCore.type = 'sine';
-      oscCore.frequency.setValueAtTime(freq, startTime);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, startTime);
 
-      oscOver.type = 'sine';
-      oscOver.frequency.setValueAtTime(freq * 2, startTime);
+      // Low-pass filter removes harsh digital aliasing while keeping authentic hardware bite
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 2.1, startTime);
+      filter.Q.setValueAtTime(0.8, startTime);
 
-      gCore.gain.setValueAtTime(0.0001, startTime);
-      gCore.gain.linearRampToValueAtTime(peak, startTime + 0.004);
-      gCore.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peak, startTime + 0.003);
+      gain.gain.setValueAtTime(peak, startTime + Math.max(0.006, dur - 0.005));
+      gain.gain.linearRampToValueAtTime(0.0001, startTime + dur);
 
-      gOver.gain.setValueAtTime(0.0001, startTime);
-      gOver.gain.linearRampToValueAtTime(peak * 0.28, startTime + 0.002);
-      gOver.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(dur * 0.45, 0.032));
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
 
-      oscCore.connect(gCore);
-      oscOver.connect(gOver);
-      gCore.connect(dest);
-      gOver.connect(dest);
-
-      oscCore.start(startTime);
-      oscOver.start(startTime);
-      oscCore.stop(startTime + dur + 0.015);
-      oscOver.stop(startTime + dur + 0.015);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.008);
     }
 
     async function playSuccessSound() {
       if (!state.audioEnabled) return;
       const ctx = await ensureAudioContext();
       if (ctx) {
-        const now = ctx.currentTime + 0.012;
+        const now = ctx.currentTime + 0.010;
         const comp = ctx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-16, now);
-        comp.knee.setValueAtTime(10, now);
-        comp.ratio.setValueAtTime(5, now);
+        comp.threshold.setValueAtTime(-12, now);
+        comp.knee.setValueAtTime(6, now);
+        comp.ratio.setValueAtTime(8, now);
         comp.attack.setValueAtTime(0.001, now);
-        comp.release.setValueAtTime(0.08, now);
+        comp.release.setValueAtTime(0.05, now);
         comp.connect(ctx.destination);
 
         const vol = Math.max(0.08, Math.min(1.0, state.volume));
-        const p1 = Math.min(0.92, vol * 0.85);
-        const p2 = Math.min(0.96, vol * 0.94);
-        // Modern Apple/Stripe-inspired ascending glass fifth: A6 (1760 Hz) -> E7 (2637 Hz)
-        triggerModernGlassNote(ctx, comp, 1760, now, 0.055, p1);
-        triggerModernGlassNote(ctx, comp, 2637, now + 0.044, 0.115, p2);
+        const peak = Math.min(0.92, vol * 0.85);
+        // Authentic Zebra DS2208 / Honeywell single high-clarity 2700 Hz hardware decode beep (85ms)
+        triggerIndustrialBeep(ctx, comp, 2700, now, 0.085, peak);
       }
-    }
-
-    function playWarningPulse(ctx, dest, freq, startOffset, duration, dropToFreq = null) {
-      const now = ctx.currentTime + 0.012 + startOffset;
-      const osc = ctx.createOscillator();
-      const sub = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, now);
-      if (dropToFreq) {
-        osc.frequency.linearRampToValueAtTime(dropToFreq, now + duration);
-      }
-
-      sub.type = 'triangle';
-      sub.frequency.setValueAtTime(freq * 0.5, now);
-
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1450, now);
-      filter.Q.setValueAtTime(1.4, now);
-
-      const peak = Math.max(0.12, Math.min(0.98, state.volume * 0.95));
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.004);
-      gain.gain.setValueAtTime(peak, now + Math.max(0.012, duration - 0.014));
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(filter);
-      sub.connect(filter);
-      filter.connect(gain);
-      gain.connect(dest);
-
-      osc.start(now);
-      sub.start(now);
-      osc.stop(now + duration + 0.015);
-      sub.stop(now + duration + 0.015);
     }
 
     async function playRepeatSound() {
       if (!state.audioEnabled) return;
       const ctx = await ensureAudioContext();
       if (!ctx) return;
-      const now = ctx.currentTime + 0.012;
+      const now = ctx.currentTime + 0.010;
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-16, now);
-      comp.ratio.setValueAtTime(6, now);
+      comp.threshold.setValueAtTime(-12, now);
+      comp.knee.setValueAtTime(6, now);
+      comp.ratio.setValueAtTime(8, now);
+      comp.attack.setValueAtTime(0.001, now);
+      comp.release.setValueAtTime(0.05, now);
       comp.connect(ctx.destination);
-      // Punchy "ti-ti-tiiid" warning alert: two crisp high staccato pulses + longer low warning tail
-      playWarningPulse(ctx, comp, 1380, 0.000, 0.052);
-      playWarningPulse(ctx, comp, 1380, 0.076, 0.052);
-      playWarningPulse(ctx, comp, 920,  0.152, 0.210, 740);
+
+      const vol = Math.max(0.10, Math.min(1.0, state.volume));
+      const peak = Math.min(0.94, vol * 0.88);
+      // Authentic industrial scanner 3-beep error/reject sequence (steady 950 Hz: short-short-long)
+      triggerIndustrialBeep(ctx, comp, 950, now + 0.000, 0.065, peak);
+      triggerIndustrialBeep(ctx, comp, 950, now + 0.095, 0.065, peak);
+      triggerIndustrialBeep(ctx, comp, 950, now + 0.190, 0.185, peak);
     }
 
     let cachedEnVoice = null;

@@ -226,9 +226,9 @@
 
         <div id="camViewport" class="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[224px] flex items-center justify-center">
           <video id="camVideo" playsinline autoplay muted class="w-full"></video>
-          <!-- Precision Scan Guide Box (92% x 56% ROI) with clean corner brackets -->
+          <!-- Precision Scan Guide Box (90% x 62% ROI) with clean corner brackets -->
           <div id="scanGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
-            <div class="w-[92%] h-[56%] relative rounded-xl border border-emerald-400/50 shadow-[0_0_0_9999px_rgba(11,17,32,0.45)]">
+            <div class="w-[90%] h-[62%] relative rounded-xl border border-emerald-400/50 shadow-[0_0_0_9999px_rgba(11,17,32,0.45)]">
               <span class="absolute -top-0.5 -left-0.5 w-4 h-4 border-t-2 border-l-2 border-emerald-400 rounded-tl-md"></span>
               <span class="absolute -top-0.5 -right-0.5 w-4 h-4 border-t-2 border-r-2 border-emerald-400 rounded-tr-md"></span>
               <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 border-b-2 border-l-2 border-emerald-400 rounded-bl-md"></span>
@@ -951,38 +951,36 @@
       return audioCtx;
     }
 
-    function triggerAcousticScannerNote(ctx, dest, freq, startTime, dur, peak) {
-      // Fundamental sine + subtle triangle harmonic for realistic piezoelectric speaker body
-      const oscMain = ctx.createOscillator();
-      const oscHarm = ctx.createOscillator();
-      const gMain = ctx.createGain();
-      const gHarm = ctx.createGain();
+    function triggerModernGlassNote(ctx, dest, freq, startTime, dur, peak) {
+      // Modern silky glass-marimba chime: warm sine core + octave shimmer + crisp transient
+      const oscCore = ctx.createOscillator();
+      const oscOver = ctx.createOscillator();
+      const gCore = ctx.createGain();
+      const gOver = ctx.createGain();
 
-      oscMain.type = 'sine';
-      oscMain.frequency.setValueAtTime(freq * 0.985, startTime);
-      oscMain.frequency.exponentialRampToValueAtTime(freq, startTime + 0.006);
+      oscCore.type = 'sine';
+      oscCore.frequency.setValueAtTime(freq, startTime);
 
-      oscHarm.type = 'triangle';
-      oscHarm.frequency.setValueAtTime(freq * 1.5, startTime);
+      oscOver.type = 'sine';
+      oscOver.frequency.setValueAtTime(freq * 2, startTime);
 
-      gMain.gain.setValueAtTime(0.0001, startTime);
-      gMain.gain.linearRampToValueAtTime(peak, startTime + 0.003);
-      gMain.gain.setValueAtTime(peak * 0.94, startTime + Math.max(0.008, dur * 0.65));
-      gMain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      gCore.gain.setValueAtTime(0.0001, startTime);
+      gCore.gain.linearRampToValueAtTime(peak, startTime + 0.004);
+      gCore.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
-      gHarm.gain.setValueAtTime(0.0001, startTime);
-      gHarm.gain.linearRampToValueAtTime(peak * 0.22, startTime + 0.002);
-      gHarm.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(dur, 0.028));
+      gOver.gain.setValueAtTime(0.0001, startTime);
+      gOver.gain.linearRampToValueAtTime(peak * 0.28, startTime + 0.002);
+      gOver.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(dur * 0.45, 0.032));
 
-      oscMain.connect(gMain);
-      oscHarm.connect(gHarm);
-      gMain.connect(dest);
-      gHarm.connect(dest);
+      oscCore.connect(gCore);
+      oscOver.connect(gOver);
+      gCore.connect(dest);
+      gOver.connect(dest);
 
-      oscMain.start(startTime);
-      oscHarm.start(startTime);
-      oscMain.stop(startTime + dur + 0.012);
-      oscHarm.stop(startTime + dur + 0.012);
+      oscCore.start(startTime);
+      oscOver.start(startTime);
+      oscCore.stop(startTime + dur + 0.015);
+      oscOver.stop(startTime + dur + 0.015);
     }
 
     async function playSuccessSound() {
@@ -990,56 +988,58 @@
       const ctx = await ensureAudioContext();
       if (ctx) {
         const now = ctx.currentTime + 0.012;
-        // Acoustic speaker presence filter + DynamicsCompressor for crisp, loud hardware clarity
-        const presence = ctx.createBiquadFilter();
-        presence.type = 'peaking';
-        presence.frequency.setValueAtTime(2400, now);
-        presence.Q.setValueAtTime(1.2, now);
-        presence.gain.setValueAtTime(4.0, now);
-
         const comp = ctx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-14, now);
-        comp.knee.setValueAtTime(8, now);
-        comp.ratio.setValueAtTime(6, now);
+        comp.threshold.setValueAtTime(-16, now);
+        comp.knee.setValueAtTime(10, now);
+        comp.ratio.setValueAtTime(5, now);
         comp.attack.setValueAtTime(0.001, now);
-        comp.release.setValueAtTime(0.06, now);
-
-        presence.connect(comp);
+        comp.release.setValueAtTime(0.08, now);
         comp.connect(ctx.destination);
 
         const vol = Math.max(0.08, Math.min(1.0, state.volume));
-        const p1 = Math.min(0.95, vol * 0.88);
-        const p2 = Math.min(0.98, vol * 0.95);
-        // Realistic enterprise POS scanner chirp: crisp B6 (1976 Hz) -> bright E7 (2637 Hz)
-        triggerAcousticScannerNote(ctx, presence, 1976, now, 0.042, p1);
-        triggerAcousticScannerNote(ctx, presence, 2637, now + 0.045, 0.078, p2);
+        const p1 = Math.min(0.92, vol * 0.85);
+        const p2 = Math.min(0.96, vol * 0.94);
+        // Modern Apple/Stripe-inspired ascending glass fifth: A6 (1760 Hz) -> E7 (2637 Hz)
+        triggerModernGlassNote(ctx, comp, 1760, now, 0.055, p1);
+        triggerModernGlassNote(ctx, comp, 2637, now + 0.044, 0.115, p2);
       }
     }
 
-    function playWarningBeep(ctx, dest, freq, startOffset, duration) {
+    function playWarningPulse(ctx, dest, freq, startOffset, duration, dropToFreq = null) {
       const now = ctx.currentTime + 0.012 + startOffset;
       const osc = ctx.createOscillator();
+      const sub = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
-      osc.type = 'triangle';
+      osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, now);
+      if (dropToFreq) {
+        osc.frequency.linearRampToValueAtTime(dropToFreq, now + duration);
+      }
 
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2200, now);
+      sub.type = 'triangle';
+      sub.frequency.setValueAtTime(freq * 0.5, now);
 
-      const peak = Math.max(0.10, Math.min(0.95, state.volume * 0.90));
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1450, now);
+      filter.Q.setValueAtTime(1.4, now);
+
+      const peak = Math.max(0.12, Math.min(0.98, state.volume * 0.95));
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.005);
-      gain.gain.setValueAtTime(peak, now + Math.max(0.01, duration - 0.012));
+      gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+      gain.gain.setValueAtTime(peak, now + Math.max(0.012, duration - 0.014));
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(filter);
+      sub.connect(filter);
       filter.connect(gain);
       gain.connect(dest);
 
       osc.start(now);
+      sub.start(now);
       osc.stop(now + duration + 0.015);
+      sub.stop(now + duration + 0.015);
     }
 
     async function playRepeatSound() {
@@ -1048,13 +1048,13 @@
       if (!ctx) return;
       const now = ctx.currentTime + 0.012;
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-14, now);
+      comp.threshold.setValueAtTime(-16, now);
       comp.ratio.setValueAtTime(6, now);
       comp.connect(ctx.destination);
-      // Distinct descending 3-pulse hardware reject alert
-      playWarningBeep(ctx, comp, 780, 0, 0.062);
-      playWarningBeep(ctx, comp, 620, 0.088, 0.062);
-      playWarningBeep(ctx, comp, 520, 0.176, 0.155);
+      // Punchy "ti-ti-tiiid" warning alert: two crisp high staccato pulses + longer low warning tail
+      playWarningPulse(ctx, comp, 1380, 0.000, 0.052);
+      playWarningPulse(ctx, comp, 1380, 0.076, 0.052);
+      playWarningPulse(ctx, comp, 920,  0.152, 0.210, 740);
     }
 
     let cachedEnVoice = null;
@@ -1559,28 +1559,27 @@
       lastDecodeTick = ts;
       isDecodingFrame = true;
       try {
-        // Crop center ROI (92% x 56%) for wide 1D barcode clearance & lower noise
+        // Crop center ROI (90% x 62%) at 1:1 native pixels for 720p/480p (zero bar-width distortion)
         const vw = video.videoWidth;
         const vh = video.videoHeight;
-        const cropW = Math.max(180, Math.floor(vw * 0.92));
-        const cropH = Math.max(120, Math.floor(vh * 0.56));
+        const cropW = Math.max(180, Math.floor(vw * 0.90));
+        const cropH = Math.max(120, Math.floor(vh * 0.62));
         const sx = Math.floor((vw - cropW) / 2);
         const sy = Math.floor((vh - cropH) / 2);
 
-        // Cap canvas width at 960px so zxing-wasm decodes 1D barcodes faster without losing bar sharpness
-        const scale = cropW > 960 ? (960 / cropW) : 1;
+        const scale = cropW > 1400 ? (1280 / cropW) : 1;
         const dstW = Math.round(cropW * scale);
         const dstH = Math.round(cropH * scale);
 
         if (!scanCanvas) {
           scanCanvas = document.createElement('canvas');
           scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
-          scanCtx.imageSmoothingEnabled = false;
         }
         if (scanCanvas.width !== dstW || scanCanvas.height !== dstH) {
           scanCanvas.width = dstW;
           scanCanvas.height = dstH;
         }
+        scanCtx.imageSmoothingEnabled = scale < 1;
         scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, dstW, dstH);
 
         const barcodes = await detector.detect(scanCanvas);
@@ -1623,6 +1622,7 @@
 
         const videoConstraints = {
           facingMode: { ideal: 'environment' },
+          frameRate: { ideal: 30, min: 15 },
           ...(resMap[resMode] || {})
         };
 
@@ -1758,6 +1758,16 @@
 
     document.getElementById('btnStartCam').addEventListener('click', startCamera);
     document.getElementById('btnStopCam').addEventListener('click', stopCamera);
+    document.getElementById('camViewport').addEventListener('click', async () => {
+      if (!isScanning || !camTrack || typeof camTrack.getCapabilities !== 'function') return;
+      try {
+        const caps = camTrack.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+          await camTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+          showToast('Refocusing camera...');
+        }
+      } catch (e) {}
+    });
 
     document.getElementById('btnTorch').addEventListener('click', async () => {
       if (!camTrack || !isScanning) return;

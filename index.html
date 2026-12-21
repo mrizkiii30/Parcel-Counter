@@ -951,9 +951,33 @@
       return audioCtx;
     }
 
+    function createLoudSpeakerChain(ctx, now, boostAmount = 2.4) {
+      // Pre-gain + Peaking speaker-resonance EQ (2.6kHz) + Hard Dynamics Limiter for maximum smartphone loudness
+      const preGain = ctx.createGain();
+      preGain.gain.setValueAtTime(boostAmount, now);
+
+      const speakerEq = ctx.createBiquadFilter();
+      speakerEq.type = 'peaking';
+      speakerEq.frequency.setValueAtTime(2600, now);
+      speakerEq.Q.setValueAtTime(1.1, now);
+      speakerEq.gain.setValueAtTime(5.5, now);
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-6, now);
+      limiter.knee.setValueAtTime(2, now);
+      limiter.ratio.setValueAtTime(16, now);
+      limiter.attack.setValueAtTime(0.0005, now);
+      limiter.release.setValueAtTime(0.04, now);
+
+      preGain.connect(speakerEq);
+      speakerEq.connect(limiter);
+      limiter.connect(ctx.destination);
+      return preGain;
+    }
+
     function triggerIndustrialBeep(ctx, dest, freq, startTime, dur, peak) {
       // Authentic Zebra / Honeywell / Symbol handheld barcode scanner piezo tone:
-      // Steady fixed frequency, instant attack, flat sustain, clean cutoff (zero pitch-slide)
+      // Steady fixed frequency, instant attack, full-level sustain, clean cutoff
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
@@ -961,14 +985,13 @@
       osc.type = 'square';
       osc.frequency.setValueAtTime(freq, startTime);
 
-      // Low-pass filter removes harsh digital aliasing while keeping authentic hardware bite
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(freq * 2.1, startTime);
-      filter.Q.setValueAtTime(0.8, startTime);
+      filter.frequency.setValueAtTime(freq * 2.4, startTime);
+      filter.Q.setValueAtTime(0.7, startTime);
 
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(peak, startTime + 0.003);
-      gain.gain.setValueAtTime(peak, startTime + Math.max(0.006, dur - 0.005));
+      gain.gain.linearRampToValueAtTime(peak, startTime + 0.002);
+      gain.gain.setValueAtTime(peak, startTime + Math.max(0.006, dur - 0.004));
       gain.gain.linearRampToValueAtTime(0.0001, startTime + dur);
 
       osc.connect(filter);
@@ -984,18 +1007,11 @@
       const ctx = await ensureAudioContext();
       if (ctx) {
         const now = ctx.currentTime + 0.010;
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-12, now);
-        comp.knee.setValueAtTime(6, now);
-        comp.ratio.setValueAtTime(8, now);
-        comp.attack.setValueAtTime(0.001, now);
-        comp.release.setValueAtTime(0.05, now);
-        comp.connect(ctx.destination);
-
-        const vol = Math.max(0.08, Math.min(1.0, state.volume));
-        const peak = Math.min(0.92, vol * 0.85);
-        // Authentic Zebra DS2208 / Honeywell single high-clarity 2700 Hz hardware decode beep (85ms)
-        triggerIndustrialBeep(ctx, comp, 2700, now, 0.085, peak);
+        const vol = Math.max(0.10, Math.min(1.0, state.volume));
+        const chain = createLoudSpeakerChain(ctx, now, 1.2 + vol * 1.6);
+        const peak = Math.min(1.0, 0.35 + vol * 0.65);
+        // High-output Zebra DS2208 / Honeywell single 2700 Hz hardware decode beep (95ms)
+        triggerIndustrialBeep(ctx, chain, 2700, now, 0.095, peak);
       }
     }
 
@@ -1004,20 +1020,13 @@
       const ctx = await ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime + 0.010;
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-12, now);
-      comp.knee.setValueAtTime(6, now);
-      comp.ratio.setValueAtTime(8, now);
-      comp.attack.setValueAtTime(0.001, now);
-      comp.release.setValueAtTime(0.05, now);
-      comp.connect(ctx.destination);
-
-      const vol = Math.max(0.10, Math.min(1.0, state.volume));
-      const peak = Math.min(0.94, vol * 0.88);
-      // Authentic industrial scanner 3-beep error/reject sequence (steady 950 Hz: short-short-long)
-      triggerIndustrialBeep(ctx, comp, 950, now + 0.000, 0.065, peak);
-      triggerIndustrialBeep(ctx, comp, 950, now + 0.095, 0.065, peak);
-      triggerIndustrialBeep(ctx, comp, 950, now + 0.190, 0.185, peak);
+      const vol = Math.max(0.12, Math.min(1.0, state.volume));
+      const chain = createLoudSpeakerChain(ctx, now, 1.3 + vol * 1.7);
+      const peak = Math.min(1.0, 0.40 + vol * 0.60);
+      // High-output industrial scanner 3-beep reject sequence (steady 950 Hz: bip-bip-biiip)
+      triggerIndustrialBeep(ctx, chain, 950, now + 0.000, 0.072, peak);
+      triggerIndustrialBeep(ctx, chain, 950, now + 0.100, 0.072, peak);
+      triggerIndustrialBeep(ctx, chain, 950, now + 0.200, 0.200, peak);
     }
 
     let cachedEnVoice = null;
@@ -1099,7 +1108,7 @@
     }
 
     function extractTrackingCode(rawInput) {
-      const cleaned = String(rawInput || '').trim().toUpperCase();
+      const cleaned = String(rawInput || '').trim().toUpperCase().replace(/^\*+|\*+$/g, '');
       if (!cleaned) return '';
       if (/^[A-Z0-9-]+$/.test(cleaned)) {
         return cleaned.replace(/-/g, '');
@@ -1481,7 +1490,12 @@
       return ['qr_code', 'code_128', 'code_39', 'itf', 'ean_13'];
     }
 
+    let scanContrastCanvas = null;
+    let scanContrastCtx = null;
+    let scanMissCount = 0;
+
     function getBarcodeDetectorInstance() {
+      // Always prefer Sec-ant zxing-wasm ponyfill over native BarcodeDetector for fast Code 39 / Pos Laju 1D barcodes
       const DetectorClass = window.BarcodeDetectionAPI?.BarcodeDetector || window.BarcodeDetector;
       if (!DetectorClass) return null;
       if (!barcodeDetector) {
@@ -1545,7 +1559,29 @@
         scanCtx.imageSmoothingEnabled = scale < 1;
         scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, dstW, dstH);
 
-        const barcodes = await detector.detect(scanCanvas);
+        let barcodes = await detector.detect(scanCanvas);
+
+        // Adaptive 1D Contrast Boost fallback: every 2nd missed frame, apply high-contrast grayscale
+        // for faded/low-contrast thermal labels (Pos Laju Code 39, J&T, SPXMY) without extra steady CPU load
+        if ((!barcodes || barcodes.length === 0)) {
+          scanMissCount = (scanMissCount + 1) % 2;
+          if (scanMissCount === 1) {
+            if (!scanContrastCanvas) {
+              scanContrastCanvas = document.createElement('canvas');
+              scanContrastCtx = scanContrastCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
+            }
+            if (scanContrastCanvas.width !== dstW || scanContrastCanvas.height !== dstH) {
+              scanContrastCanvas.width = dstW;
+              scanContrastCanvas.height = dstH;
+            }
+            scanContrastCtx.filter = 'grayscale(1) contrast(1.85) brightness(1.05)';
+            scanContrastCtx.drawImage(scanCanvas, 0, 0);
+            barcodes = await detector.detect(scanContrastCanvas);
+          }
+        } else {
+          scanMissCount = 0;
+        }
+
         if (isScanning && barcodes && barcodes.length > 0) {
           const best = pickBestDetectedCode(barcodes);
           if (best) processCode(best, 'camera');

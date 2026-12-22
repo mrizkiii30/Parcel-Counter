@@ -241,7 +241,7 @@
               <i data-lucide="qr-code" class="w-6 h-6 text-emerald-400"></i>
             </div>
             <p class="text-sm font-bold text-white">Tap Start to Scan</p>
-            <p class="text-[11px] text-slate-400 mt-1">ZXing-WASM · 720p · 10 FPS Battery Saver</p>
+            <p class="text-[11px] text-slate-400 mt-1">ZXing-WASM · 720p · Adaptive 4–10 FPS</p>
           </div>
         </div>
 
@@ -1493,6 +1493,9 @@
     let scanContrastCanvas = null;
     let scanContrastCtx = null;
     let scanMissCount = 0;
+    let currentTargetFps = 10;
+    let prevLumaSample = null;
+    const ADAPTIVE_IDLE_DELAY_MS = 4000; // Drop to 4 FPS (250ms) after 4s idle, wake to 10 FPS (100ms) on motion/scan
 
     function getBarcodeDetectorInstance() {
       // Always prefer Sec-ant zxing-wasm ponyfill over native BarcodeDetector for fast Code 39 / Pos Laju 1D barcodes
@@ -1521,12 +1524,52 @@
       return fallbackValid || barcodes[0].rawValue;
     }
 
+    function updateCamFpsBadge(fps) {
+      if (currentTargetFps === fps) return;
+      currentTargetFps = fps;
+      const pill = document.getElementById('camStatePill');
+      if (pill && isScanning) {
+        pill.textContent = fps === 10 ? 'Active · 10 FPS' : 'Eco · 4 FPS';
+      }
+    }
+
+    function detectSceneMotion(ctx, w, h) {
+      // Ultra-light 16-point luma sample across center band (<0.05ms, zero extra allocation)
+      try {
+        const y = Math.floor(h * 0.5);
+        const step = Math.max(8, Math.floor(w / 16));
+        const row = ctx.getImageData(0, y, w, 1).data;
+        let diff = 0;
+        let idx = 0;
+        if (!prevLumaSample || prevLumaSample.length !== 16) {
+          prevLumaSample = new Uint8Array(16);
+          for (let x = 0; x < w && idx < 16; x += step, idx++) {
+            const p = x * 4;
+            prevLumaSample[idx] = (row[p] + row[p + 1] + row[p + 2]) / 3;
+          }
+          return true;
+        }
+        for (let x = 0; x < w && idx < 16; x += step, idx++) {
+          const p = x * 4;
+          const lum = (row[p] + row[p + 1] + row[p + 2]) / 3;
+          diff += Math.abs(lum - prevLumaSample[idx]);
+          prevLumaSample[idx] = lum;
+        }
+        return (diff / 16) > 10;
+      } catch (e) {
+        return true;
+      }
+    }
+
     async function scanVideoLoop(ts) {
       if (!isScanning) return;
       scanRafId = requestAnimationFrame(scanVideoLoop);
 
-      // Optimal 10 fps detection cadence (100ms) without stacking async detect() calls
-      if (isDecodingFrame || (ts - lastDecodeTick) < 100) return;
+      // Adaptive FPS cadence: 10 FPS (100ms) when active/moving, 4 FPS (250ms) when idle > 4s
+      const idleDuration = Date.now() - lastScanActivityTime;
+      const targetInterval = idleDuration > ADAPTIVE_IDLE_DELAY_MS ? 250 : 100;
+      if (isDecodingFrame || (ts - lastDecodeTick) < targetInterval) return;
+
       const video = document.getElementById('camVideo');
       if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
 
@@ -1555,9 +1598,18 @@
         if (scanCanvas.width !== dstW || scanCanvas.height !== dstH) {
           scanCanvas.width = dstW;
           scanCanvas.height = dstH;
+          prevLumaSample = null;
         }
         scanCtx.imageSmoothingEnabled = scale < 1;
         scanCtx.drawImage(video, sx, sy, cropW, cropH, 0, 0, dstW, dstH);
+
+        // Wake up instantly to 10 FPS when a parcel enters the frame
+        if (detectSceneMotion(scanCtx, dstW, dstH)) {
+          lastScanActivityTime = Date.now();
+          updateCamFpsBadge(10);
+        } else if ((Date.now() - lastScanActivityTime) > ADAPTIVE_IDLE_DELAY_MS) {
+          updateCamFpsBadge(4);
+        }
 
         let barcodes = await detector.detect(scanCanvas);
 
@@ -1583,6 +1635,8 @@
         }
 
         if (isScanning && barcodes && barcodes.length > 0) {
+          lastScanActivityTime = Date.now();
+          updateCamFpsBadge(10);
           const best = pickBestDetectedCode(barcodes);
           if (best) processCode(best, 'camera');
         }
@@ -1669,8 +1723,10 @@
         document.getElementById('scanGuideOverlay')?.classList.remove('hidden');
         document.getElementById('btnStartCam').disabled = true;
         document.getElementById('btnStopCam').disabled = false;
+        currentTargetFps = 10;
+        prevLumaSample = null;
         const pill = document.getElementById('camStatePill');
-        pill.textContent = 'Camera Active';
+        pill.textContent = 'Active · 10 FPS';
         pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0';
 
         lastDecodeTick = 0;

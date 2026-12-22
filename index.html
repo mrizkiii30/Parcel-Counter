@@ -574,6 +574,18 @@
           </div>
         </div>
 
+        <!-- System Diagnostics (Copy Log Only) -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Diagnostics</h4>
+            <p class="text-[11px] text-slate-500">CPU · Sensor · SFX telemetry</p>
+          </div>
+          <button id="btnCopyDiag" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
+            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Log</span>
+          </button>
+        </div>
+
         <!-- Report Issue / GitHub -->
         <div class="pt-3 border-t border-slate-100 space-y-2">
           <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Feedback &amp; Support</h4>
@@ -926,6 +938,35 @@
       return { key: 'OTHER', label: 'General / Other', badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200', voiceName: 'Parcel' };
     }
 
+    // Ultra-lightweight in-memory diagnostics ring buffer (max 35 events, zero localStorage writes, zero live DOM thrashing)
+    const diagTelemetry = {
+      events: [],
+      lastDecodeMs: 0,
+      avgDecodeMs: 0,
+      decodeSamples: 0,
+      sensorRes: 'Off',
+      sensorFps: 0,
+      sfxState: 'Idle',
+      sfxLastMs: 0,
+      sfxErrors: 0
+    };
+
+    function logDiagEvent(category, msg) {
+      const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      diagTelemetry.events.unshift(`[${ts}] [${category}] ${msg}`);
+      if (diagTelemetry.events.length > 35) diagTelemetry.events.length = 35;
+    }
+
+    function recordDecodeTiming(ms) {
+      diagTelemetry.lastDecodeMs = ms;
+      diagTelemetry.decodeSamples += 1;
+      diagTelemetry.avgDecodeMs = diagTelemetry.decodeSamples === 1
+        ? ms
+        : (diagTelemetry.avgDecodeMs * 0.85 + ms * 0.15);
+    }
+
+
+
     let audioCtx = null;
     let audioSuspendTimer = null;
 
@@ -1004,6 +1045,7 @@
 
     async function playSuccessSound() {
       if (!state.audioEnabled) return;
+      const t0 = performance.now();
       const ctx = await ensureAudioContext();
       if (ctx) {
         const now = ctx.currentTime + 0.010;
@@ -1012,6 +1054,11 @@
         const peak = Math.min(1.0, 0.35 + vol * 0.65);
         // High-output Zebra DS2208 / Honeywell single 2700 Hz hardware decode beep (95ms)
         triggerIndustrialBeep(ctx, chain, 2700, now, 0.095, peak);
+        diagTelemetry.sfxLastMs = performance.now() - t0;
+        diagTelemetry.sfxState = ctx.state;
+      } else {
+        diagTelemetry.sfxErrors += 1;
+        logDiagEvent('SFX', 'AudioContext unavailable');
       }
     }
 
@@ -1578,6 +1625,7 @@
 
       lastDecodeTick = ts;
       isDecodingFrame = true;
+      const tDecodeStart = performance.now();
       try {
         // Crop center ROI (90% x 62%) at 1:1 native pixels for 720p/480p (zero bar-width distortion)
         const vw = video.videoWidth;
@@ -1641,7 +1689,9 @@
           if (best) processCode(best, 'camera');
         }
       } catch (e) {
+        logDiagEvent('CPU', `Decode error: ${e?.message || e}`);
       } finally {
+        recordDecodeTiming(performance.now() - tDecodeStart);
         isDecodingFrame = false;
       }
     }
@@ -1690,6 +1740,12 @@
         await video.play();
 
         camTrack = camStream.getVideoTracks()[0] || null;
+        if (camTrack && typeof camTrack.getSettings === 'function') {
+          const st = camTrack.getSettings();
+          diagTelemetry.sensorRes = `${st.width || '?'}x${st.height || '?'}`;
+          diagTelemetry.sensorFps = Math.round(st.frameRate || 0);
+          logDiagEvent('SENSOR', `Started ${diagTelemetry.sensorRes} @ ${diagTelemetry.sensorFps || '?'}fps (req: ${resMode})`);
+        }
         torchOn = false;
         const torchBtn = document.getElementById('btnTorch');
         if (camTrack && typeof camTrack.getCapabilities === 'function') {
@@ -1733,6 +1789,7 @@
         isDecodingFrame = false;
         scanRafId = requestAnimationFrame(scanVideoLoop);
       } catch (err) {
+        logDiagEvent('SENSOR', `Camera start failed: ${err?.name || ''} ${err?.message || err}`);
         errEl.textContent = 'Unable to access camera (please allow camera permission or use Image Scan / USB / Manual Input).';
         errEl.classList.remove('hidden');
       }
@@ -1756,6 +1813,9 @@
         camStream = null;
       }
       camTrack = null;
+      diagTelemetry.sensorRes = 'Off';
+      diagTelemetry.sensorFps = 0;
+      logDiagEvent('SENSOR', 'Camera stopped');
       const video = document.getElementById('camVideo');
       if (video) video.srcObject = null;
 
@@ -2290,6 +2350,22 @@
 
     document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
     document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+    document.getElementById('btnCopyDiag')?.addEventListener('click', async () => {
+      const summary = [
+        `CPU/WASM: avg ${diagTelemetry.avgDecodeMs.toFixed(1)}ms (last ${diagTelemetry.lastDecodeMs.toFixed(1)}ms) @ ${currentTargetFps}fps`,
+        `Sensor: ${diagTelemetry.sensorRes} (${diagTelemetry.sensorFps}fps)`,
+        `SFX: ${audioCtx ? audioCtx.state : 'uninit'} (${diagTelemetry.sfxLastMs.toFixed(1)}ms, errors: ${diagTelemetry.sfxErrors})`,
+        `UA: ${navigator.userAgent}`,
+        '--- Events ---',
+        ...(diagTelemetry.events.length ? diagTelemetry.events : ['No events'])
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast('Diagnostics log copied');
+      } catch {
+        showToast('Clipboard permission denied');
+      }
+    });
     document.getElementById('settingsModal').addEventListener('click', (e) => {
       if (e.target.id === 'settingsModal') closeSettingsModal();
     });

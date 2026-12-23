@@ -17,7 +17,7 @@ A lightweight, zero-install barcode &amp; QR scanner built as a single `index.ht
 
 🚚 **6 Malaysian couriers** · 🔒 **100% local &amp; offline-ready** · ⚡ **Single-file architecture**
 
-🚀 [Launch Live App](https://mrizkiii30.github.io/Parcel-Tracking-Count-/)
+🚀 [Launch Live App](https://mrizkiii30.github.io/Parcel-Counter/)
 
 </div>
 

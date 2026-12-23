@@ -1,6 +1,6 @@
 <div align="center">
   
-<img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Counter/refs/heads/main/banner.png" width="160" />
+<img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Counter/refs/heads/main/banner-template.png" width="100%" />
 
 # 📦 Parcel Counter MY
 

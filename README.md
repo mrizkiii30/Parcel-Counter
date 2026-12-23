@@ -1,70 +1,63 @@
-# 📦 Parcel Counter MY — Barcode & QR Scanner (Anti-Repeat)
+<div align="center">
+  
+<img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Counter/refs/heads/main/banner.png" width="160" />
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/mrizkiii30/Parcel-Tracking-Count-/refs/heads/main/banner.png" alt="Parcel Counter MY Banner" width="100%" />
+# 📦 Parcel Counter MY
+
+**Fast, anti-repeat parcel counting right from your phone's browser.**
+
+A lightweight, zero-install barcode &amp; QR scanner built as a single `index.html` file — engineered for real-world Malaysian hubs, drop-off points, and warehouse teams.
+
+<p>
+  <img src="https://img.shields.io/badge/Engine-zxing--wasm%20v3-10b981?style=flat-square" alt="zxing-wasm v3" />
+  <img src="https://img.shields.io/badge/Adaptive%20FPS-4%E2%80%9310%20FPS-0ea5e9?style=flat-square" alt="Adaptive 4-10 FPS" />
+  <img src="https://img.shields.io/badge/Guard-48h%20Anti--Repeat-e11d48?style=flat-square" alt="48h Anti-Repeat" />
+  <img src="https://img.shields.io/badge/Stack-Vanilla%20JS-f59e0b?style=flat-square" alt="Vanilla JS" />
 </p>
 
-A lightweight, mobile-first **Parcel Counter & Anti-Repeat Scanner** web app built as a single standalone `index.html` file for fast warehouse, hub, and courier drop-off operations in Malaysia.
+🚚 **6 Malaysian couriers** · 🔒 **100% local &amp; offline-ready** · ⚡ **Single-file architecture**
 
-🔗 **Live App (GitHub Pages):** https://mrizkiii30.github.io/Parcel-Tracking-Count-/
+🚀 [Launch Live App](https://mrizkiii30.github.io/Parcel-Tracking-Count-/)
 
-## ✨ Key Features
+</div>
 
-### ⚡ High-Precision `zxing-wasm` Scanner Engine
+---
 
-* **Powered by [`Sec-ant/barcode-detector`](https://github.com/Sec-ant/barcode-detector) v3 (`zxing-wasm`):** C++ WebAssembly engine replacing `html5-qrcode` for faster, sharper 1D barcode and 2D QR decoding.
-* **Smart Multi-Barcode Picker:** Prioritizes valid Malaysian courier tracking numbers on crowded shipping labels.
-* **86% × 46% ROI Center-Crop:** Crops the camera frame to the guide box before decoding for higher accuracy and lower CPU usage.
-* **Multiple Input Modes:** Live rear camera, **Image Upload** scan, and **USB Barcode Scanner / Manual Input**.
-* **Torch & Continuous Autofocus:** Built-in flashlight toggle and continuous autofocus support for low-light environments.
+## ✨ Why Parcel Counter MY?
 
-### 🔋 Battery & Thermal Optimization
+- ⚡ **Built for Speed & Accuracy:** Powered by [`Sec-ant/barcode-detector`](https://github.com/Sec-ant/barcode-detector) v3 (`zxing-wasm` C++ WebAssembly) with **1:1 native pixel ROI (`90% × 62%`)**, smart multi-barcode picking, tap-to-refocus, **Code 39 `*...*` cleanup**, and an **adaptive contrast boost** specifically tuned for faded thermal labels like **Pos Laju**.
+- 🔋 **Cool & Battery-Friendly:** Runs **HD 720p** by default with **Adaptive FPS (`4–10 FPS`)** — automatically dropping to Eco `4 FPS` when idle for 4 seconds and waking instantly to `10 FPS` on motion, plus an **80-second idle auto-pause**.
+- 🛡️ **48-Hour Anti-Repeat Guard:** Keeps a local 48-hour duplicate history to block double-counts across sessions with a high-contrast red alert banner, highlighted log row, and LED feedback.
+- 🔊 **Loud Industrial Scanner Audio:** 100% local Web Audio API synthesizer delivering a crisp **2700 Hz Zebra/Honeywell-style decode beep** and a **950 Hz 3-beep reject alert**, boosted with a speaker resonance EQ and dynamics limiter for noisy warehouses — plus an `en-US` voice counter.
+- 📊 **Courier-Filtered Exports & WhatsApp Summary:** Lazy-loaded **Excel (`.xlsx`)** and **PDF** exports with a courier filter modal and live parcel count preview. Share clean daily summaries to **WhatsApp** without exposing tracking numbers, complete with **Status / Remarks** (`Counted`, `Drop Off`, `Picked Up`, `Pending`, or `None`).
+- 🩺 **Lightweight Session Diagnostics:** Non-blocking **CPU/WASM (`avg ms`), Sensor, and SFX** telemetry saved per count session with one-tap **Copy Log** and **Delete Log** inside Settings.
 
-* **Default HD 720p + 10 FPS Lock:** Balanced default resolution (`Auto`, `480p`, `720p`, `1080p` selectable in Settings) with a non-stacking `100ms` (`10 FPS`) decode loop (`isDecodingFrame` guard) to prevent phone overheating.
-* **80-Second Idle Auto-Pause:** Automatically pauses the camera after 80 seconds of inactivity to save battery.
-* **5 Fast Courier Formats by Default:** Scans QR, Code 128, Code 39, ITF, and EAN-13 by default (with an optional **All 17 Formats** toggle in Settings).
-* **Non-Blocking Local Storage:** Uses `requestIdleCallback` with `pagehide` / `visibilitychange` flush so scanning stays smooth even with hundreds of parcels.
+---
 
-### 🚚 Malaysian Courier Auto-Detection & Scan Lock
+## 🚚 Supported Couriers
 
-Automatically detects and categorizes parcels into:
+| Courier | Auto-Detection | Scan Lock |
+| :--- | :---: | :---: |
+| **SPXMY** (Shopee Express) | ✅ | ✅ |
+| **J&T Express (JNT)** *(incl. TikTok)* | ✅ | ✅ |
+| **Pos Laju** *(Code 39 boosted)* | ✅ | ✅ |
+| **Ninja Van** *(incl. TikTok `MYNJV...`)* | ✅ | ✅ |
+| **GDEX** | ✅ | ✅ |
+| **General / Other** | ✅ | — |
 
-* **SPXMY** (Shopee Express)
-* **J&T Express (JNT)** (including TikTok J&T formats)
-* **Pos Laju**
-* **Ninja Van** (including TikTok `MYNJV...`)
-* **GDEX**
-* **General / Other**
-
-Includes **Scan Lock** to restrict scanning to a single courier when sorting specific batches.
-
-### 🛡️ 48-Hour Anti-Repeat Guard
-
-* Tracks scanned tracking numbers locally for **48 hours** to prevent double counting across sessions.
-* Triggers a high-contrast **solid red alert banner**, highlighted red log row, 3-beep hardware alert, and visual LED indicator whenever a duplicate parcel is scanned.
-
-### 🔊 100% Local Premium Audio & Voice Counter
-
-* **Zero External Audio Dependencies:** Generates a crisp, loud dual-tone scanner chime and 3-beep repeat alert locally via the **Web Audio API** (`DynamicsCompressorNode`).
-* **Voice Counter:** Announces the live parcel count in English (`en-US`) with adjustable volume and independent Beep/Voice toggles.
-
-### 📊 Daily Dashboard, Filtered Exports & WhatsApp Summary
-
-* **Daily Dashboard:** Tracks daily totals, blocked repeats, courier breakdown bars, and hourly scan activity with **30-day local retention** (persists even after resetting the active scanner session).
-* **Courier-Filtered Excel & PDF Exports:** Lazy-loaded `xlsx` and `jsPDF` exports with a **Courier Filter** modal and live matching parcel count preview.
-* **WhatsApp Summary Share:** Generates a clean daily summary without exposing tracking numbers, complete with **Courier Filter**, **Status / Remarks** (`Counted`, `Drop Off`, `Picked Up`, `Pending`, or `None`), and optional Hub/Note.
-
-## 📱 Modern, Lightweight UI
-
-* Clean light-first smartphone frame (`Plus Jakarta Sans` + `JetBrains Mono`) powered by **Tailwind CSS** and **Lucide Icons**.
-* Segmented pill navigation (`Scanner` | `Dashboard`), compact 6-tile live HUD, corner-bracket viewfinder, and mobile-friendly bottom-sheet modals.
-* Built without heavy GPU effects (`backdrop-blur`) or heavy table row animations so scrolling remains fast.
+---
 
 ## 🛠️ Tech Stack
 
-* **HTML5 + Vanilla JavaScript** (Single-file architecture, zero build step)
-* [**Sec-ant/barcode-detector**](https://github.com/Sec-ant/barcode-detector) **v3** (`zxing-wasm` WebAssembly)
-* **Tailwind CSS** (`3.4.17`) & **Lucide Icons** (`0.460.0`)
-* **SheetJS (`xlsx@0.18.5`)** & **jsPDF (`2.5.2`) + AutoTable (`3.8.4`)** *(lazy-loaded only on export)*
-* **Web Audio API** & **Web Speech API**
-* **100% Local `localStorage`** (No backend, no external database required)
+- **HTML5 + Vanilla JavaScript** (zero build step, zero framework overhead)
+- **[Sec-ant/barcode-detector](https://github.com/Sec-ant/barcode-detector) v3** (`zxing-wasm` WebAssembly)
+- **Tailwind CSS** (`3.4.17`) & **Lucide Icons** (`0.460.0`)
+- **SheetJS (`xlsx@0.18.5`)** & **jsPDF (`2.5.2`) + AutoTable (`3.8.4`)** *(lazy-loaded on export)*
+- **Web Audio API** & **Web Speech API**
+- **100% Local `localStorage`** *(coalesced non-blocking writes via `requestIdleCallback`)*
+
+---
+
+<div align="center">
+  <sub>Designed by <strong>RIZKI</strong> · Built for fast, reliable parcel counting. ✨</sub>
+</div>

@@ -580,10 +580,15 @@
             <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Diagnostics</h4>
             <p class="text-[11px] text-slate-500">CPU · Sensor · SFX telemetry</p>
           </div>
-          <button id="btnCopyDiag" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
-            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
-            <span>Copy Log</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnCopyDiag" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Log</span>
+            </button>
+            <button id="btnDeleteDiag" type="button" class="inline-flex items-center justify-center p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 transition" title="Delete Diagnostics Log">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Report Issue / GitHub -->
@@ -798,7 +803,7 @@
       if (changed) saveDailyLog();
     }
 
-    const _pendingSaves = { state: false, history: false, daily: false };
+    const _pendingSaves = { state: false, history: false, daily: false, diag: false };
     let _saveFlushScheduled = false;
 
     function flushPendingSaves() {
@@ -814,6 +819,10 @@
       if (_pendingSaves.daily) {
         _pendingSaves.daily = false;
         try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog)); } catch (e) {}
+      }
+      if (_pendingSaves.diag) {
+        _pendingSaves.diag = false;
+        try { localStorage.setItem(DIAG_STORAGE_KEY, JSON.stringify(diagTelemetry)); } catch (e) {}
       }
     }
 
@@ -938,8 +947,9 @@
       return { key: 'OTHER', label: 'General / Other', badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200', voiceName: 'Parcel' };
     }
 
-    // Ultra-lightweight in-memory diagnostics ring buffer (max 35 events, zero localStorage writes, zero live DOM thrashing)
-    const diagTelemetry = {
+    // Persistent session diagnostics (saved non-blocking via localStorage on flush, survives page refresh/stop)
+    const DIAG_STORAGE_KEY = 'parcel_diag_session_v1';
+    let diagTelemetry = {
       events: [],
       lastDecodeMs: 0,
       avgDecodeMs: 0,
@@ -948,13 +958,30 @@
       sensorFps: 0,
       sfxState: 'Idle',
       sfxLastMs: 0,
-      sfxErrors: 0
+      sfxErrors: 0,
+      sessionUpdatedAt: null
     };
+    try {
+      const savedDiag = localStorage.getItem(DIAG_STORAGE_KEY);
+      if (savedDiag) {
+        const parsedDiag = JSON.parse(savedDiag);
+        if (parsedDiag && typeof parsedDiag === 'object') {
+          diagTelemetry = { ...diagTelemetry, ...parsedDiag };
+        }
+      }
+    } catch (e) {}
+
+    function saveDiagTelemetry() {
+      _pendingSaves.diag = true;
+      scheduleStorageFlush();
+    }
 
     function logDiagEvent(category, msg) {
       const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
       diagTelemetry.events.unshift(`[${ts}] [${category}] ${msg}`);
       if (diagTelemetry.events.length > 35) diagTelemetry.events.length = 35;
+      diagTelemetry.sessionUpdatedAt = new Date().toISOString();
+      saveDiagTelemetry();
     }
 
     function recordDecodeTiming(ms) {
@@ -963,6 +990,9 @@
       diagTelemetry.avgDecodeMs = diagTelemetry.decodeSamples === 1
         ? ms
         : (diagTelemetry.avgDecodeMs * 0.85 + ms * 0.15);
+      diagTelemetry.sessionUpdatedAt = new Date().toISOString();
+      // Coalesce disk write every 10 frames so camera loop stays zero-overhead
+      if (diagTelemetry.decodeSamples % 10 === 0) saveDiagTelemetry();
     }
 
 
@@ -1258,6 +1288,7 @@
         saveState();
         recordDailyParcel(record);
         playSuccessSound();
+        logDiagEvent('COUNT', `${courier.label} #${state.parcels.length} (${diagTelemetry.avgDecodeMs.toFixed(1)}ms)`);
         showStatusBanner('new', record, courier);
         setTimeout(() => speakText(`${courier.voiceName}, ${state.parcels.length}`), 90);
         renderAll();
@@ -1813,9 +1844,10 @@
         camStream = null;
       }
       camTrack = null;
+      logDiagEvent('SENSOR', `Camera stopped (avg ${diagTelemetry.avgDecodeMs.toFixed(1)}ms, samples: ${diagTelemetry.decodeSamples})`);
       diagTelemetry.sensorRes = 'Off';
       diagTelemetry.sensorFps = 0;
-      logDiagEvent('SENSOR', 'Camera stopped');
+      flushPendingSaves();
       const video = document.getElementById('camVideo');
       if (video) video.srcObject = null;
 
@@ -2350,9 +2382,27 @@
 
     document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
     document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+    document.getElementById('btnDeleteDiag')?.addEventListener('click', () => {
+      diagTelemetry = {
+        events: [],
+        lastDecodeMs: 0,
+        avgDecodeMs: 0,
+        decodeSamples: 0,
+        sensorRes: isScanning ? diagTelemetry.sensorRes : 'Off',
+        sensorFps: isScanning ? diagTelemetry.sensorFps : 0,
+        sfxState: audioCtx ? audioCtx.state : 'Idle',
+        sfxLastMs: 0,
+        sfxErrors: 0,
+        sessionUpdatedAt: null
+      };
+      _pendingSaves.diag = false;
+      try { localStorage.removeItem(DIAG_STORAGE_KEY); } catch (e) {}
+      showToast('Diagnostics log deleted');
+    });
     document.getElementById('btnCopyDiag')?.addEventListener('click', async () => {
       const summary = [
-        `CPU/WASM: avg ${diagTelemetry.avgDecodeMs.toFixed(1)}ms (last ${diagTelemetry.lastDecodeMs.toFixed(1)}ms) @ ${currentTargetFps}fps`,
+        `CPU/WASM: avg ${diagTelemetry.avgDecodeMs.toFixed(1)}ms (last ${diagTelemetry.lastDecodeMs.toFixed(1)}ms, samples: ${diagTelemetry.decodeSamples}) @ ${currentTargetFps}fps`,
+        `Session Updated: ${diagTelemetry.sessionUpdatedAt ? formatDateTime(diagTelemetry.sessionUpdatedAt) : 'Never'}`,
         `Sensor: ${diagTelemetry.sensorRes} (${diagTelemetry.sensorFps}fps)`,
         `SFX: ${audioCtx ? audioCtx.state : 'uninit'} (${diagTelemetry.sfxLastMs.toFixed(1)}ms, errors: ${diagTelemetry.sfxErrors})`,
         `UA: ${navigator.userAgent}`,

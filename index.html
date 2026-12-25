@@ -1553,7 +1553,7 @@
     let scanCanvas = null;
     let scanCtx = null;
     let isScanning = false;
-    const CAMERA_IDLE_MS = 80 * 1000;
+    const CAMERA_IDLE_MS = 45 * 1000;
     let lastScanActivityTime = Date.now();
     let cameraIdleTimer = null;
 
@@ -1802,7 +1802,7 @@
         cameraIdleTimer = setInterval(() => {
           if (isScanning && (Date.now() - lastScanActivityTime) >= CAMERA_IDLE_MS) {
             stopCamera();
-            showToast('Camera auto-paused after 80s idle to save battery');
+            showToast('Camera auto-paused after 45s idle to save battery');
           }
         }, 15000);
 

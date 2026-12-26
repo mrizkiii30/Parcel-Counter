@@ -268,39 +268,28 @@
 
       <!-- Scanned List & Export -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden">
-        <div class="p-3.5 border-b border-slate-100 space-y-3">
+        <div class="p-3.5 border-b border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-[13px] font-bold text-slate-900">Scanned Parcels Log</h2>
-              <p class="text-[11px] text-slate-500">Auto courier detection</p>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-[13px] font-extrabold text-slate-900">Scanned Log</h2>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i>
+                  <span id="guard24hLabel">48h Guard: 0</span>
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Auto courier detection · Export in Dashboard</p>
             </div>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0">
-              <i data-lucide="shield-check" class="w-3 h-3"></i>
-              <span id="guard24hLabel">48h Guard: 0</span>
-            </span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnCopyList" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copy</span>
-            </button>
-            <button id="btnExportCSV" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              <span>CSV</span>
-            </button>
-            <button id="btnExportExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-              <i data-lucide="table" class="w-3.5 h-3.5"></i>
-              <span>Excel</span>
-            </button>
-            <button id="btnExportPDF" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              <span>PDF</span>
-            </button>
-            <button id="btnDeleteAll" type="button" class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>Delete All</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnCopyList" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Copy tracking list">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+              <button id="btnDeleteAll" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 transition" title="Delete all scanned parcels">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Delete All</span>
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -403,6 +392,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Daily Scan Log</h3>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnDashCSV" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
             <button id="btnDashExcel" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
               <i data-lucide="table" class="w-3.5 h-3.5"></i>
               <span>Excel</span>
@@ -1975,28 +1968,7 @@
       });
     });
 
-    function runPickupDeleteLoader(onDone) {
-      const modal = document.getElementById('pickupLoaderModal');
-      const truck = document.getElementById('pickupTruckEl');
-      const bar = document.getElementById('pickupProgressBar');
-      if (!modal || !truck || !bar) {
-        onDone();
-        return;
-      }
-      truck.classList.remove('pickup-drive');
-      bar.classList.remove('pickup-bar-fill');
-      void truck.offsetWidth;
-      modal.classList.remove('hidden');
-      truck.classList.add('pickup-drive');
-      bar.classList.add('pickup-bar-fill');
-
-      setTimeout(() => {
-        modal.classList.add('hidden');
-        truck.classList.remove('pickup-drive');
-        bar.classList.remove('pickup-bar-fill');
-        onDone();
-      }, 950);
-    }
+    function runPickupLoader(onDone) { if (typeof onDone === 'function') onDone(); }
 
     document.getElementById('btnDeleteAll').addEventListener('click', () => {
       if (state.parcels.length === 0) {
@@ -2266,35 +2238,6 @@
       }
     });
 
-    document.getElementById('btnExportExcel').addEventListener('click', () => openExportModal('session', 'excel'));
-    document.getElementById('btnExportPDF').addEventListener('click', () => openExportModal('session', 'pdf'));
-
-    document.getElementById('btnExportCSV').addEventListener('click', () => {
-      if (state.parcels.length === 0) {
-        showToast('No data to export');
-        return;
-      }
-      const header = ['No', 'Tracking_No', 'Courier', 'First_Scan_Time', 'Repeat_Count'];
-      const rows = state.parcels.map((p, i) => [
-        state.parcels.length - i,
-        `"${p.code}"`,
-        `"${p.courierLabel}"`,
-        `"${formatTime(p.firstScanISO)}"`,
-        p.repeatCount
-      ]);
-      const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `parcel_my_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('CSV file downloaded');
-    });
-
     document.getElementById('btnCopyList').addEventListener('click', async () => {
       if (state.parcels.length === 0) {
         showToast('No data to copy');
@@ -2541,6 +2484,22 @@
       );
     });
 
+
+    document.getElementById('btnDashCSV')?.addEventListener('click', () => {
+      const selectedDate = document.getElementById('dashDateInput').value || getLocalDateKey();
+      const list = (dailyLog[selectedDate]?.parcels) || [];
+      if (!list.length) return showToast('No parcels to export for this date');
+      const header = 'No,Tracking_No,Courier,Time\n';
+      const rows = list.map((p, i) => `${list.length - i},"${p.code}","${p.courierLabel || p.courier}","${formatTime(p.timeISO)}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `parcel_daily_${selectedDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded');
+    });
     document.getElementById('btnDashExcel').addEventListener('click', () => openExportModal('dashboard', 'excel'));
     document.getElementById('btnDashPDF').addEventListener('click', () => openExportModal('dashboard', 'pdf'));
 

@@ -185,20 +185,32 @@
           <span id="camStatePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Camera Off</span>
         </div>
 
-        <!-- Scan Lock Selector (Compact Pill Bar) -->
-        <div id="scanLockBar" class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 transition">
-          <label for="selectScanLock" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 shrink-0">
-            <i id="iconScanLock" data-lucide="unlock" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span>Scan Lock</span>
-          </label>
-          <select id="selectScanLock" class="text-[11px] font-bold bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 max-w-[185px]">
-            <option value="ALL">All Couriers (Unlocked)</option>
-            <option value="JNT">J&amp;T / TikTok Only (JNT)</option>
-            <option value="SPXMY">Shopee Xpress Only (SPXMY)</option>
-            <option value="POSLAJU">Pos Laju Only</option>
-            <option value="NINJAVAN">Ninja Van Only</option>
-            <option value="GDEX">GDEX Only</option>
-          </select>
+        <!-- Unified Scan Controls: Scan Lock + Scan Mode -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2 grid grid-cols-2 gap-2">
+          <div id="scanLockBar" class="flex flex-col gap-1 min-w-0">
+            <label for="selectScanLock" class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              <i id="iconScanLock" data-lucide="unlock" class="w-3 h-3 text-slate-400"></i>
+              <span>Scan Lock</span>
+            </label>
+            <select id="selectScanLock" class="w-full text-[11px] font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate">
+              <option value="ALL">All Couriers</option>
+              <option value="JNT">J&amp;T Only</option>
+              <option value="SPXMY">SPXMY Only</option>
+              <option value="POSLAJU">Pos Laju Only</option>
+              <option value="NINJAVAN">Ninja Van Only</option>
+              <option value="GDEX">GDEX Only</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              <i data-lucide="zap" class="w-3 h-3 text-emerald-600"></i>
+              <span>Scan Mode</span>
+            </span>
+            <div class="grid grid-cols-2 bg-slate-200/75 p-0.5 rounded-lg gap-0.5 h-[30px]">
+              <button id="btnModeSingle" type="button" class="rounded-md text-[10px] font-bold text-slate-600 transition flex items-center justify-center">1x</button>
+              <button id="btnModeContinuous" type="button" class="rounded-md text-[10px] font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center">Auto</button>
+            </div>
+          </div>
         </div>
 
         <div id="camViewport" class="relative rounded-2xl overflow-hidden bg-slate-950 min-h-[224px] flex items-center justify-center">
@@ -822,7 +834,8 @@
       audioEnabled: true,
       voiceEnabled: true,
       volume: 1.0,
-      scanLock: 'ALL'
+      scanLock: 'ALL',
+      scanMode: 'continuous'
     };
 
     let history24h = {};
@@ -1411,11 +1424,11 @@
       if (lockSel && lockSel.value !== curLock) lockSel.value = curLock;
       if (lockBar && lockIcon) {
         if (curLock !== 'ALL') {
-          lockBar.className = 'flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 transition';
+          lockBar.className = 'flex flex-col gap-1 min-w-0 rounded-lg ring-1 ring-amber-300 bg-amber-50/70 p-1 -m-1 transition';
           lockIcon.setAttribute('data-lucide', 'lock');
           lockIcon.className = 'w-3 h-3 text-amber-600';
         } else {
-          lockBar.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 transition';
+          lockBar.className = 'flex flex-col gap-1 min-w-0 transition';
           lockIcon.setAttribute('data-lucide', 'unlock');
           lockIcon.className = 'w-3 h-3 text-slate-400';
         }
@@ -1655,7 +1668,19 @@
           lastScanActivityTime = Date.now();
           updateCamFpsBadge(10);
           const best = pickBestDetectedCode(barcodes);
-          if (best) processCode(best, 'camera');
+          if (best) {
+            const prevCount = state.parcels.length;
+            const prevRep = state.totalRepeatsBlocked;
+            processCode(best, 'camera');
+            if (state.scanMode === 'single' && (state.parcels.length > prevCount || state.totalRepeatsBlocked > prevRep)) {
+              setTimeout(() => {
+                if (isScanning && state.scanMode === 'single') {
+                  stopCamera();
+                  showToast('Single Scan done — camera paused to save battery');
+                }
+              }, 220);
+            }
+          }
         }
       } catch (e) {
         logDiagEvent('CPU', `Decode error: ${e?.message || e}`);
@@ -1840,6 +1865,34 @@
       clearTimeout(t._timer);
       t._timer = setTimeout(() => t.classList.add('hidden'), 2500);
     }
+
+    
+    function syncScanModeUI() {
+      const isSingle = state.scanMode === 'single';
+      const btnSingle = document.getElementById('btnModeSingle');
+      const btnCont = document.getElementById('btnModeContinuous');
+      if (btnSingle && btnCont) {
+        btnSingle.className = isSingle
+          ? 'rounded-md text-[10px] font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center'
+          : 'rounded-md text-[10px] font-bold text-slate-600 transition flex items-center justify-center';
+        btnCont.className = !isSingle
+          ? 'rounded-md text-[10px] font-bold bg-white text-emerald-700 shadow-sm transition flex items-center justify-center'
+          : 'rounded-md text-[10px] font-bold text-slate-600 transition flex items-center justify-center';
+      }
+    }
+    document.getElementById('btnModeSingle')?.addEventListener('click', () => {
+      state.scanMode = 'single';
+      saveState();
+      syncScanModeUI();
+      showToast('Single Scan: camera closes after 1 scan');
+    });
+    document.getElementById('btnModeContinuous')?.addEventListener('click', () => {
+      state.scanMode = 'continuous';
+      saveState();
+      syncScanModeUI();
+      showToast('Continuous Scan: camera stays active');
+    });
+    syncScanModeUI();
 
     document.getElementById('btnStartCam').addEventListener('click', startCamera);
     document.getElementById('btnStopCam').addEventListener('click', stopCamera);

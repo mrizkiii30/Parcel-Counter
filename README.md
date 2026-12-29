@@ -6,7 +6,7 @@
 
 **Fast, anti-repeat parcel counting right from your phone's browser.**
 
-A lightweight, zero-install barcode &amp; QR scanner built as a single `index.html` file — engineered for real-world Malaysian hubs, drop-off points, and warehouse teams.
+A lightweight, zero-install barcode &amp; QR scanner built as a single file — engineered for real-world Malaysian hubs, drop-off points, and warehouse teams.
 
 <p>
   <img src="https://img.shields.io/badge/Engine-zxing--wasm%20v3-10b981?style=flat-square" alt="zxing-wasm v3" />

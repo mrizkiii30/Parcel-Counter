@@ -1516,7 +1516,7 @@
           'data_matrix', 'aztec', 'pdf417'
         ];
       }
-      return ['qr_code', 'code_128', 'code_39', 'itf', 'ean_13'];
+      return ['code_39', 'code_128', 'qr_code', 'itf', 'ean_13'];
     }
 
     let scanContrastCanvas = null;
@@ -1527,7 +1527,7 @@
     const ADAPTIVE_IDLE_DELAY_MS = 4000; // Drop to 4 FPS (250ms) after 4s idle, wake to 10 FPS (100ms) on motion/scan
 
     function getBarcodeDetectorInstance() {
-      // Always prefer Sec-ant zxing-wasm ponyfill over native BarcodeDetector for fast Code 39 / Pos Laju 1D barcodes
+      // Always prefer Sec-ant zxing-wasm ponyfill over native BarcodeDetector
       const DetectorClass = window.BarcodeDetectionAPI?.BarcodeDetector || window.BarcodeDetector;
       if (!DetectorClass) return null;
       if (!barcodeDetector) {

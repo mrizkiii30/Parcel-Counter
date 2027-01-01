@@ -234,22 +234,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-6 gap-2">
-          <button id="btnStartCam" type="button" class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white transition shadow-sm">
-            <i data-lucide="video" class="w-4 h-4"></i>
-            <span>Start</span>
-          </button>
-          <button id="btnStopCam" type="button" disabled class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 disabled:opacity-60 enabled:bg-rose-600 enabled:hover:bg-rose-700 enabled:text-white transition">
-            <i data-lucide="video-off" class="w-4 h-4"></i>
-            <span>Stop</span>
-          </button>
-          <button id="btnTorch" type="button" disabled class="col-span-1 inline-flex items-center justify-center px-2 py-2.5 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 enabled:hover:bg-amber-100 enabled:text-slate-700 transition" title="Toggle Flashlight / Torch">
+        <div class="flex items-center justify-center gap-2.5">
+          <button id="btnTorch" type="button" disabled class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 enabled:hover:bg-amber-100 enabled:text-slate-700 transition" title="Toggle Flashlight / Torch">
             <i data-lucide="flashlight" class="w-4 h-4"></i>
           </button>
-          <label class="col-span-1 inline-flex items-center justify-center px-2 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition" title="Scan barcode/QR from an image file">
-            <i data-lucide="image-plus" class="w-4 h-4"></i>
-            <input id="inputImageScan" type="file" accept="image/*" class="hidden" />
-          </label>
+          <button id="btnStartCam" type="button" class="h-11 px-6 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white transition shadow-sm">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            <span>Start Camera</span>
+          </button>
+          <button id="btnStopCam" type="button" disabled class="hidden h-11 px-6 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white transition shadow-sm">
+            <i data-lucide="video-off" class="w-4 h-4"></i>
+            <span>Stop Camera</span>
+          </button>
         </div>
 
         <p id="camErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
@@ -1749,8 +1745,8 @@
           if (torchBtn) {
             torchBtn.disabled = !caps.torch;
             torchBtn.className = caps.torch
-              ? 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 transition'
-              : 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 opacity-50 transition';
+              ? 'w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 transition'
+              : 'w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 opacity-50 transition';
           }
         } else if (torchBtn) {
           torchBtn.disabled = true;
@@ -1768,8 +1764,12 @@
 
         document.getElementById('camPlaceholder').classList.add('hidden');
         document.getElementById('scanGuideOverlay')?.classList.remove('hidden');
-        document.getElementById('btnStartCam').disabled = true;
-        document.getElementById('btnStopCam').disabled = false;
+        const startBtnEl = document.getElementById('btnStartCam');
+        const stopBtnEl = document.getElementById('btnStopCam');
+        startBtnEl.disabled = true;
+        startBtnEl.classList.add('hidden');
+        stopBtnEl.disabled = false;
+        stopBtnEl.classList.remove('hidden');
         currentTargetFps = 10;
         prevLumaSample = null;
         const pill = document.getElementById('camStatePill');
@@ -1814,12 +1814,16 @@
       const torchBtn = document.getElementById('btnTorch');
       if (torchBtn) {
         torchBtn.disabled = true;
-        torchBtn.className = 'col-span-1 inline-flex items-center justify-center px-2 py-2 rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 transition';
+        torchBtn.className = 'w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl bg-slate-100 text-slate-400 disabled:opacity-50 transition';
       }
       document.getElementById('camPlaceholder').classList.remove('hidden');
       document.getElementById('scanGuideOverlay')?.classList.add('hidden');
-      document.getElementById('btnStartCam').disabled = false;
-      document.getElementById('btnStopCam').disabled = true;
+      const startBtnEl = document.getElementById('btnStartCam');
+      const stopBtnEl = document.getElementById('btnStopCam');
+      startBtnEl.disabled = false;
+      startBtnEl.classList.remove('hidden');
+      stopBtnEl.disabled = true;
+      stopBtnEl.classList.add('hidden');
       const pill = document.getElementById('camStatePill');
       pill.textContent = 'Camera Off';
       pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
@@ -1917,26 +1921,6 @@
         torchOn = false;
         showToast('Torch not supported on this device');
       }
-    });
-
-    document.getElementById('inputImageScan').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      ensureAudioContext();
-      const errEl = document.getElementById('camErrorMsg');
-      errEl.classList.add('hidden');
-      try {
-        const detector = getBarcodeDetectorInstance();
-        if (!detector) throw new Error('Engine not ready');
-        const barcodes = await detector.detect(file);
-        const best = pickBestDetectedCode(barcodes);
-        if (!best) throw new Error('No code found');
-        processCode(best, 'manual');
-      } catch (err) {
-        errEl.textContent = 'No barcode or QR code detected in that image.';
-        errEl.classList.remove('hidden');
-      }
-      e.target.value = '';
     });
 
     document.getElementById('manualForm').addEventListener('submit', (e) => {
